@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr" class="no-js">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>App modernization with GitHub Copilot</title>
+<style>:root{
+  --bg:#ffffff;--wash:#f6f8fa;--wash2:#eef2f6;--card:#ffffff;--ink:#1f2328;--soft:#3d444d;--muted:#59636e;--line:#d1d9e0;
+  --purple:#8250df;--purple-ink:#6639ba;--purple-tint:#f4effd;
+  --blue:#0969da;--blue-ink:#0550ae;--blue-tint:#eaf2fd;
+  --teal:#0f7b78;--teal-ink:#0b5f5d;--teal-tint:#e5f4f3;
+  --green:#1a7f37;--green-ink:#116329;--green-tint:#e7f5ea;
+  --amber:#9a6700;--amber-ink:#7d4e00;--amber-tint:#fff5d9;
+  --red:#cf222e;--red-ink:#a40e26;--red-tint:#ffeceb;
+  --n-blue:#0969da;--n-teal:#0f7b78;--n-purple:#8250df;--n-ink:#24292f;
+  --grad:linear-gradient(100deg,#0969da 0%,#6e40c9 62%,#8250df 100%);
+  --shadow:0 1px 2px rgba(31,35,40,.05),0 6px 18px rgba(31,35,40,.06);
+  --letterbox:#0b0f17;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--wash:#151b23;--wash2:#1b2230;--card:#161b22;--ink:#e6edf3;--soft:#c9d1d9;--muted:#9198a1;--line:#30363d;
+  --purple:#a371f7;--purple-ink:#c9a8ff;--purple-tint:#221b38;
+  --blue:#4493f8;--blue-ink:#8cc2ff;--blue-tint:#0f2440;
+  --teal:#2fb3ad;--teal-ink:#7fdcd6;--teal-tint:#0e2a2a;
+  --green:#3fb950;--green-ink:#7ee08b;--green-tint:#10261a;
+  --amber:#d29922;--amber-ink:#f0c45f;--amber-tint:#2a2210;
+  --red:#f85149;--red-ink:#ff9b93;--red-tint:#2d1515;
+  --shadow:none;color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --bg:#0d1117;--wash:#151b23;--wash2:#1b2230;--card:#161b22;--ink:#e6edf3;--soft:#c9d1d9;--muted:#9198a1;--line:#30363d;
+    --purple:#a371f7;--purple-ink:#c9a8ff;--purple-tint:#221b38;--blue:#4493f8;--blue-ink:#8cc2ff;--blue-tint:#0f2440;
+    --teal:#2fb3ad;--teal-ink:#7fdcd6;--teal-tint:#0e2a2a;--green:#3fb950;--green-ink:#7ee08b;--green-tint:#10261a;
+    --amber:#d29922;--amber-ink:#f0c45f;--amber-tint:#2a2210;--red:#f85149;--red-ink:#ff9b93;--red-tint:#2d1515;--shadow:none;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--letterbox)}
+body{font-family:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+a{color:var(--blue-ink)}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:50px 80px 62px}
+.no-js .slide{display:flex;position:relative;height:900px}
+.slide.active{display:flex;animation:sIn .4s ease both}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+.rv{animation:rIn .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 90ms + 100ms)}
+@keyframes rIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.foot{position:absolute;left:0;right:0;bottom:0;height:40px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 80px;font-size:15px;letter-spacing:.01em}
+.foot b{font-weight:600}
+.notes{display:none}
+/* header */
+.eyebrow{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:var(--purple-tint);color:var(--purple-ink);font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow .ix{opacity:.65}
+h1,h2,h3,h4{font-family:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+h2{margin:14px 0 6px;font-size:46px;line-height:1.08;font-weight:800;letter-spacing:-.012em}
+.sub{margin:0;font-size:22px;line-height:1.35;color:var(--muted);max-width:1380px}
+.body{flex:1;min-height:0;margin-top:24px;position:relative}
+.src{position:absolute;left:0;bottom:-4px;font-size:13px;color:var(--muted)}
+/* building blocks */
+.row{display:flex;gap:20px}
+.col{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);position:relative}
+.card.tp{border-top:5px solid var(--acc,var(--purple))}
+.card h3{margin:0 0 6px;font-size:23px;line-height:1.2;font-weight:700}
+.card p{margin:0;font-size:20px;line-height:1.4;color:var(--soft)}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ibub{width:48px;height:48px;border-radius:12px;display:inline-grid;place-items:center;background:var(--tint);color:var(--acc);flex:none}
+.ibub .ic{width:26px;height:26px}
+.a-purple{--acc:var(--purple);--tint:var(--purple-tint);--ink2:var(--purple-ink)}
+.a-blue{--acc:var(--blue);--tint:var(--blue-tint);--ink2:var(--blue-ink)}
+.a-teal{--acc:var(--teal);--tint:var(--teal-tint);--ink2:var(--teal-ink)}
+.a-green{--acc:var(--green);--tint:var(--green-tint);--ink2:var(--green-ink)}
+.a-amber{--acc:var(--amber);--tint:var(--amber-tint);--ink2:var(--amber-ink)}
+.a-red{--acc:var(--red);--tint:var(--red-tint);--ink2:var(--red-ink)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--wash);font-size:16px;line-height:1.2;color:var(--soft);white-space:nowrap}
+.chip .ic{width:18px;height:18px}
+.chip.t{background:var(--tint);border-color:transparent;color:var(--ink2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.num{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;background:var(--acc,var(--purple));color:#fff;font-weight:800;font-size:18px;flex:none}
+.callout{border-left:6px solid var(--acc,var(--purple));background:var(--tint,var(--purple-tint));border-radius:12px;padding:15px 22px;font-size:20px;line-height:1.4}
+.callout b{color:var(--ink2,var(--purple-ink))}
+.arr{flex:none;display:grid;place-items:center}
+.arr .fl{stroke:var(--muted);stroke-width:2.5;fill:none;stroke-dasharray:6 5;animation:dash 1s linear infinite}
+.arr .ah{fill:var(--muted)}
+@keyframes dash{to{stroke-dashoffset:-11}}
+.sb{justify-content:space-between}
+.se{justify-content:space-evenly}
+.look{display:flex;gap:8px;align-items:center;margin-top:auto;background:var(--tint);color:var(--ink2);border-radius:10px;padding:10px 12px;font-size:17px;font-weight:600;line-height:1.3}
+.chips.lg .chip{font-size:18px;padding:8px 14px}
+.mono{font-family:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace}
+.lbl{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lbl.c{color:var(--ink2)}
+.muted{color:var(--muted)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.term{background:#0d1117;color:#e6edf3;border-radius:12px;padding:14px 18px;font-size:17px;line-height:1.6;border:1px solid #30363d}
+.term .p{color:#7ee787}.term .c{color:#8b949e}.term .s{color:#a5d6ff}
+/* svg diagrams */
+svg.dg{width:100%;height:100%;overflow:visible}
+.dg text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.dg .panel{fill:var(--wash);stroke:var(--line);stroke-width:1.5}
+.dg .nb{fill:var(--n-blue)}
+.dg .nt{fill:var(--n-teal)}
+.dg .wt{fill:#fff;font-weight:700}
+.dg .ws{fill:#fff;opacity:.9}
+.dg .mt{fill:var(--muted)}
+.dg .ink{fill:var(--ink)}
+.dg .fl{stroke:var(--muted);stroke-width:2.5;fill:none;stroke-dasharray:7 6;animation:dash2 1.1s linear infinite}
+.dg .fl.p{stroke:var(--purple)}
+.dg .ahm{fill:var(--muted)}
+.dg .ahp{fill:var(--purple)}
+@keyframes dash2{to{stroke-dashoffset:-13}}
+.dg .cy{animation:cyc 12s ease-in-out infinite}
+@keyframes cyc{0%,15%,100%{fill:var(--n-teal)}4%,11%{fill:var(--n-purple)}}
+.dg .badge{fill:var(--n-ink)}
+:root[data-theme="dark"] .dg .badge{fill:#f0f6fc}
+:root[data-theme="dark"] .dg .badget{fill:#0d1117}
+.dg .badget{fill:#fff;font-weight:800}
+/* title slide */
+.title-slide{padding:0;flex-direction:row}
+.t-bg{position:absolute;inset:0;background:radial-gradient(900px 520px at 88% 12%,rgba(130,80,223,.16),transparent 60%),radial-gradient(700px 520px at 70% 100%,rgba(9,105,218,.14),transparent 60%)}
+.t-left{position:relative;width:900px;padding:120px 0 0 90px}
+.t-left h1{margin:26px 0 0;font-size:76px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.t-sub{margin:26px 0 0;font-size:26px;line-height:1.4;color:var(--soft);max-width:740px}
+.t-meta{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
+.t-meta .chip{font-size:18px;padding:8px 14px}
+.t-who{position:absolute;left:90px;bottom:70px;font-size:20px;color:var(--muted)}
+.t-who b{color:var(--ink)}
+.t-right{position:relative;flex:1;padding:96px 90px 0 40px;display:flex;flex-direction:column;gap:0}
+.life{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow)}
+.life .ibub{width:50px;height:50px}
+.life b{display:block;font-size:22px}
+.life span.d{font-size:17px;color:var(--muted)}
+.life-link{height:30px;margin-left:42px;border-left:3px dashed var(--line)}
+/* stats */
+.stat{text-align:center;padding:30px 16px 28px;border-top:5px solid var(--acc)}
+.stat .v{font-size:66px;font-weight:800;line-height:1;color:var(--ink2);letter-spacing:-.02em}
+.stat .v small{font-size:26px;font-weight:700}
+.stat .k{margin-top:10px;font-size:18px;color:var(--soft)}
+.irow{display:flex;align-items:center;gap:16px;font-size:22px;line-height:1.3}
+.irow .ibub{width:48px;height:48px}
+.irow .ibub .ic{width:22px;height:22px}
+.irow b{font-weight:700}
+/* heatmap */
+table.hm{width:100%;border-collapse:separate;border-spacing:0;font-size:19px}
+.hm th{font-size:16px;text-align:center;padding:12px 8px;color:var(--soft);font-weight:700;border-bottom:2px solid var(--line);vertical-align:bottom}
+.hm th:first-child{text-align:start}
+.hm td{padding:15px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.hm td:first-child{text-align:start;font-weight:600;color:var(--ink);width:430px}
+.hm .b,.hm .h{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:16px;font-weight:700}
+.hm .b{background:var(--purple);color:#fff}
+.hm .h{background:var(--purple-tint);color:var(--purple-ink)}
+.hm .n{color:var(--line);font-size:20px}
+/* chevrons */
+.chev{flex:1;min-width:0;height:140px;background:var(--tint);color:var(--ink2);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%,24px 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px 0 38px;margin-right:-14px;gap:6px}
+.chev:first-child{clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%);padding-left:20px;border-radius:12px 0 0 12px}
+.chev b{font-size:21px;line-height:1.15;color:var(--ink)}
+.chev span{font-size:16px;line-height:1.25}
+.chev .ic{width:26px;height:26px;color:var(--acc)}
+.chev.solid{background:var(--n-purple);color:#fff}
+.chev.solid b{color:#fff}
+.chev.solid .ic{color:#fff}
+/* nodes in flows */
+.node{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.node .nh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;line-height:1.2}
+.node .nh .ic{color:var(--acc,var(--purple))}
+.node .nb2{font-size:18px;line-height:1.35;color:var(--soft)}
+.node.fill{background:var(--n-purple);border-color:transparent;color:#fff}
+.node.fill .nh .ic{color:#fff}
+.node.fill .nb2{color:#fff;opacity:.92}
+.node.gate{border:2px dashed var(--amber);background:var(--amber-tint)}
+.node.gate .nh .ic{color:var(--amber)}
+.flowrow{display:flex;align-items:stretch}
+.flowrow>.arr{align-self:center}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.list li{display:flex;gap:9px;align-items:flex-start;font-size:18px;line-height:1.3;color:var(--soft)}
+.list li .ic{width:20px;height:20px;margin-top:1px;color:var(--acc,var(--purple))}
+.kbd{font-family:"Cascadia Code",Consolas,monospace;font-size:.9em;background:var(--wash2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+/* HUD + panels */
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--grad);z-index:30;transition:width .3s}
+.hud{position:fixed;right:14px;bottom:12px;z-index:40;display:flex;gap:6px;align-items:center;background:rgba(13,17,23,.78);border:1px solid #30363d;border-radius:999px;padding:5px 8px;color:#e6edf3;font-size:13px;opacity:.25;transition:opacity .2s}
+.hud:hover,.hud.show{opacity:1}
+.hud button{background:transparent;border:0;color:#e6edf3;font:inherit;padding:6px 9px;border-radius:999px;cursor:pointer}
+.hud button:hover,.hud button:focus-visible{background:#30363d;outline:none}
+.hud .cnt{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.npanel{position:fixed;left:0;right:0;bottom:0;height:34vh;background:#0d1117;color:#e6edf3;border-top:1px solid #30363d;z-index:35;display:none;grid-template-columns:260px 1fr;font-size:17px}
+.npanel.open{display:grid}
+.npanel .meta{padding:18px 20px;border-right:1px solid #30363d;display:flex;flex-direction:column;gap:10px;font-variant-numeric:tabular-nums}
+.npanel .meta .big{font-size:34px;font-weight:700}
+.npanel .meta .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9198a1}
+.npanel .meta .warn{color:#f0c45f}
+.npanel .txt{padding:16px 26px;overflow:auto;line-height:1.5}
+.npanel .txt h4{margin:0 0 6px;font-size:19px;color:#c9a8ff}
+.npanel .txt ul{margin:6px 0;padding-left:22px}
+.npanel .txt li{margin:3px 0}
+.npanel .txt .srcn{color:#9198a1;font-size:14px;margin-top:8px}
+.toc{position:fixed;top:0;left:0;bottom:0;width:380px;background:#0d1117;border-right:1px solid #30363d;z-index:45;transform:translateX(-100%);transition:transform .25s;overflow:auto;padding:16px 10px}
+.toc.open{transform:none}
+.toc h4{color:#9198a1;margin:6px 12px 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.toc button{display:flex;gap:12px;width:100%;text-align:start;background:transparent;border:0;color:#e6edf3;font:15px/1.3 "Segoe UI",Arial,sans-serif;padding:8px 12px;border-radius:8px;cursor:pointer}
+.toc button:hover,.toc button.cur{background:#21262d}
+.toc button .n{color:#9198a1;width:22px;text-align:end;font-variant-numeric:tabular-nums}
+.toc button .t{flex:1}
+.toc button .tm{color:#9198a1;font-variant-numeric:tabular-nums}
+.shot .hud,.shot .progress{display:none}
+.shot *,.shot *::before,.shot *::after{animation:none !important;transition:none !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:#fff;overflow:visible;height:auto}
+  .stage{position:relative;left:0;top:0;margin:0;transform:none !important;box-shadow:none;height:auto;overflow:visible}
+  .slide{display:flex !important;position:relative;height:900px;break-after:page;animation:none}
+  .rv,.dg .cy,.fl{animation:none !important}
+  .hud,.progress,.npanel,.toc{display:none !important}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M8.8 12.2l2.3 2.3 4.2-4.4"/></symbol><symbol id="i-ship" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 9a4 4 0 01-1 7.9"/><path d="M12 12v8M9 15l3-3 3 3"/></symbol><symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></symbol><symbol id="i-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M8 7h7"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 01-12 0z"/><path d="M12 17v5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-7 3.5-11 8.5"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16V9a3 3 0 00-3-3h-4M13 3.5L10.5 6 13 8.5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14.5a6.5 6.5 0 013.5 5.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.5v10L12 21.5 3.5 17V7z"/><path d="M3.5 7L12 11.5 20.5 7M12 11.5v10"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3M7 15h10"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2.5l3 3-3 3M4 11V9.5a4 4 0 014-4h12M7 21.5l-3-3 3-3M20 13v1.5a4 4 0 01-4 4H4"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 9a4.5 4.5 0 01-1 9z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2.5h8l5 5V21H6z"/><path d="M14 2.5V8h5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="i-copilot" viewBox="0 0 24 24"><path d="M4.5 10.5a7.5 7.5 0 0115 0v5.5c0 2.4-3.4 4.5-7.5 4.5S4.5 18.4 4.5 16z"/><rect x="6.8" y="9.3" width="4.4" height="3.6" rx="1.4"/><rect x="12.8" y="9.3" width="4.4" height="3.6" rx="1.4"/><path d="M10 16.5h4"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 15c3 0 3-4 6-4s3 4 6 4 3-4 6-4 2 1 2 1M2 20c3 0 3-4 6-4s3 4 6 4 3-4 6-4 2 1 2 1"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol></defs></svg>
+<div class="progress" id="progress"></div>
+<main class="stage" id="stage">
+<section class="slide title-slide" data-title="App modernization with GitHub Copilot" data-time="0:20" aria-label="Slide 1: App modernization with GitHub Copilot" data-nofoot="1">
+<div class="t-bg"></div>
+<div class="t-left">
+  <div class="eyebrow rv"><svg class="ic" aria-hidden="true"><use href="#i-gh"/></svg>&nbsp;Developer session · GitHub Copilot</div>
+  <h1 class="rv" style="--d:1">App modernization with <span class="grad-text">GitHub&nbsp;Copilot</span></h1>
+  <p class="t-sub rv" style="--d:2">Assess, plan, refactor and migrate, cut tech debt and harden security, so teams move faster with greater confidence.</p>
+  <div class="t-meta rv" style="--d:3"><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>20-minute talk</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Live demo</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg>GitHub + Azure DevOps</span></div>
+  <div class="t-who rv" style="--d:4"><b>Gilbert Appiah</b> · Sr Solution Engineer, Microsoft</div>
+</div>
+<div class="t-right">
+  <div class="life rv a-blue" style="--d:2"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><div><b>Assess</b><span class="d">Portfolio and code analysis</span></div></div>
+  <div class="life-link"></div>
+  <div class="life rv a-purple" style="--d:3"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><div><b>Plan</b><span class="d">Waves, rulebooks, task lists</span></div></div>
+  <div class="life-link"></div>
+  <div class="life rv a-teal" style="--d:4"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><div><b>Modernize</b><span class="d">Upgrade, migrate, containerize</span></div></div>
+  <div class="life-link"></div>
+  <div class="life rv a-green" style="--d:5"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><div><b>Validate</b><span class="d">Builds, tests, scans, review</span></div></div>
+  <div class="life-link"></div>
+  <div class="life rv a-amber" style="--d:6"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-ship"/></svg></span><div><b>Ship</b><span class="d">Pipelines to Azure</span></div></div>
+</div>
+<aside class="notes"><h4>Open: set the promise (0:20)</h4><ul><li>Welcome. About 20 minutes on how GitHub Copilot speeds up modernization, then straight into the live demo.</li><li>The five stages on the right are the spine of the talk: assess, plan, modernize, validate, ship.</li><li>Presenter keys: <span class='kbd'>→</span>/<span class='kbd'>Space</span> next · <span class='kbd'>←</span> back · <span class='kbd'>N</span> notes and timer · <span class='kbd'>O</span> slide list · <span class='kbd'>T</span> light/dark · <span class='kbd'>F</span> full screen.</li></ul></aside></section><section class="slide " data-title="What you&#x27;ll leave with" data-time="0:40" aria-label="Slide 2: What you&#x27;ll leave with"><div class="eyebrow rv"><span class="ix">00</span> Session goals</div><h2 class="rv" style="--d:1">What you'll leave with</h2><p class="sub rv" style="--d:2">Six outcomes, each tied to the part of the talk that covers it.</p>
+<div class="body"><div class="grid" style="grid-template-columns:repeat(3,1fr);height:100%;grid-auto-rows:1fr">
+<div class="card tp rv a-blue" style="--d:2"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span><span class="lbl c">Slides 5–7</span></div><h3 style="font-size:26px">Supported scenarios</h3><p style="font-size:21px">What Copilot and the app modernization tools cover, and what to do when a stack isn't covered.</p></div>
+<div class="card tp rv a-purple" style="--d:3"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="lbl c">Slides 8–9</span></div><h3 style="font-size:26px">Assessment and code analysis</h3><p style="font-size:21px">Scan a whole portfolio in one run and turn the findings into a roadmap.</p></div>
+<div class="card tp rv a-teal" style="--d:4"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><span class="lbl c">Slides 10–13</span></div><h3 style="font-size:26px">An end-to-end execution plan</h3><p style="font-size:21px">From findings to a reviewed task list that follows your own standards.</p></div>
+<div class="card tp rv a-green" style="--d:5"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg></span><span class="lbl c">Slides 14–15</span></div><h3 style="font-size:26px">Refactoring and migration workflows</h3><p style="font-size:21px">Sequential for complex apps, parallel for volume, all of it in your pipelines.</p></div>
+<div class="card tp rv a-red" style="--d:6"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-red"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lbl c">Slides 16</span></div><h3 style="font-size:26px">Tech debt and security hardening</h3><p style="font-size:21px">Upgrade before you migrate, then add a security check at every stage.</p></div>
+<div class="card tp rv a-amber" style="--d:7"><div class="row" style="gap:14px;align-items:center;margin-bottom:10px"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span><span class="lbl c">Slides 17–18</span></div><h3 style="font-size:26px">Best practices and lessons learned</h3><p style="font-size:21px">What worked, what tripped us up and how to set up a pilot.</p></div>
+</div></div><aside class="notes"><h4>Agenda as outcomes (0:40)</h4><ul><li>These map one-to-one to the session abstract. Point at the slide ranges so people know where we're going.</li><li>Security hardening isn't a separate track: it runs through every stage and is pulled together on slide 16.</li><li>Then the demo shows the same flow on five real apps.</li></ul></aside></section><section class="slide " data-title="The throughput problem" data-time="1:00" aria-label="Slide 3: The throughput problem"><div class="eyebrow rv"><span class="ix">01</span> The challenge</div><h2 class="rv" style="--d:1">Modernization stalls on throughput, not technology</h2><p class="sub rv" style="--d:2">At one app a week, a 500-app portfolio becomes a decade-long program.</p>
+<div class="body col" style="gap:30px">
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card stat rv a-purple" style="--d:3"><div class="v">500+</div><div class="k">Apps in a typical enterprise portfolio</div></div>
+    <div class="card stat rv a-blue" style="--d:4"><div class="v">18–24<small> mo</small></div><div class="k">Traditional program timeline</div></div>
+    <div class="card stat rv a-red" style="--d:5"><div class="v">60–70%</div><div class="k">Programs that stall or slip</div></div>
+    <div class="card stat rv a-amber" style="--d:6"><div class="v">1<small>/wk</small></div><div class="k">Apps modernized, manual baseline</div></div>
+  </div>
+  <div class="callout a-red rv" style="--d:7">Real customer: <b>400 .NET apps on Kubernetes</b>. 12 done in 8 months, which is <b>a 25-year pace</b>.</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px;margin-top:8px">
+    <div class="col rv" style="--d:8;gap:18px"><div class="lbl">Where the time goes</div>
+      <div class="irow a-blue"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span><b>Manual assessment</b> takes weeks per app</span></div>
+      <div class="irow a-blue"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg></span><span><b>The same transforms</b> rewritten by hand</span></div>
+      <div class="irow a-blue"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span><span><b>IaC and pipelines</b> rebuilt for every app</span></div></div>
+    <div class="col rv" style="--d:9;gap:18px"><div class="lbl">The hidden risk</div>
+      <div class="irow a-amber"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span><b>Tribal knowledge</b> leaves with people</span></div>
+      <div class="irow a-amber"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span><span><b>No two engineers</b> migrate the same way</span></div>
+      <div class="irow a-amber"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span><b>Dependencies</b> rediscovered every time</span></div></div>
+  </div>
+  <div class="src">Directional figures from Microsoft Cloud Accelerate Factory field experience.</div>
+</div><aside class="notes"><h4>Why programs stall (1:00)</h4><ul><li>Frame the problem as throughput. The technology for each individual move is well understood. The problem is doing hundreds of them.</li><li>The numbers are directional and come from Microsoft Cloud Accelerate Factory field experience, not a published study. Say so if asked.</li><li>Two root causes: repetitive manual work (assessment, transforms, IaC) and knowledge that never gets written down.</li><li>Transition: AI changes the math only if it plugs into how your developers already work.</li></ul><div class="srcn">Sources: FY27 Agentic Modernization (LevelUp) deck, slides 12–13.</div></aside></section><section class="slide " data-title="From portfolio to production" data-time="2:00" aria-label="Slide 4: From portfolio to production"><div class="eyebrow rv"><span class="ix">02</span> The end-to-end flow</div><h2 class="rv" style="--d:1">From portfolio to production, inside the developer workflow</h2><p class="sub rv" style="--d:2">Two ways in: <b>①</b> start from the portfolio, or <b>②</b> go straight to an app you already know.</p><div class="body">
+<svg class="dg" viewBox="0 0 1440 600" role="img" aria-label="Flow from the customer's estate through portfolio assessment, GitHub Issues and developer IDEs into the GitHub Copilot app modernization cycle: assess, upgrade, migrate, CVE fixes, build fixes and unit tests, containerize, deploy.">
+ <defs>
+  <marker id="m4" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ahm" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="m4p" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ahp" d="M0 0L10 5L0 10z"/></marker>
+  <linearGradient id="g4" x1="0" x2="1"><stop offset="0" stop-color="#0969da"/><stop offset=".65" stop-color="#6e40c9"/><stop offset="1" stop-color="#8250df"/></linearGradient>
+ </defs>
+ <!-- left column -->
+ <g class="rv" style="--d:3">
+  <rect class="nb" x="0" y="20" width="290" height="88" rx="14"/>
+  <text class="wt" x="145" y="58" text-anchor="middle" font-size="22">Customer's estate</text>
+  <text class="ws" x="145" y="85" text-anchor="middle" font-size="17">On-premises · VMs · other clouds</text>
+ </g>
+ <path class="fl" d="M145 108V150" marker-end="url(#m4)"/>
+ <g class="rv" style="--d:4">
+  <rect class="nb" x="0" y="160" width="290" height="88" rx="14"/>
+  <text class="wt" x="145" y="198" text-anchor="middle" font-size="22">Portfolio assessment</text>
+  <text class="ws" x="145" y="225" text-anchor="middle" font-size="17">Azure Migrate · Dr. Migrate · CAST</text>
+  <circle class="badge" cx="290" cy="160" r="18"/><text class="badget" x="290" y="167" text-anchor="middle" font-size="20">1</text>
+ </g>
+ <path class="fl" d="M145 248V290" marker-end="url(#m4)"/>
+ <g class="rv" style="--d:5">
+  <rect class="nb" x="0" y="300" width="290" height="88" rx="14"/>
+  <svg x="18" y="327" width="34" height="34" viewBox="0 0 16 16"><use href="#i-gh" style="color:#fff"/></svg>
+  <text class="wt" x="165" y="338" text-anchor="middle" font-size="22">GitHub Issues</text>
+  <text class="ws" x="165" y="365" text-anchor="middle" font-size="17">Findings tracked as issues</text>
+ </g>
+ <path class="fl" d="M145 388V430" marker-end="url(#m4)"/>
+ <g class="rv" style="--d:6">
+  <rect class="nb" x="0" y="440" width="290" height="88" rx="14"/>
+  <text class="wt" x="145" y="478" text-anchor="middle" font-size="22">Developer IDEs</text>
+  <text class="ws" x="145" y="505" text-anchor="middle" font-size="17">VS Code · Visual Studio · others</text>
+ </g>
+ <!-- right panel -->
+ <g class="rv" style="--d:3">
+  <rect class="panel" x="370" y="0" width="1070" height="600" rx="24"/>
+  <rect x="395" y="22" width="1020" height="86" rx="43" fill="url(#g4)"/>
+  <circle cx="447" cy="65" r="30" fill="#fff"/>
+  <svg x="427" y="45" width="40" height="40" viewBox="0 0 24 24"><use href="#i-copilot" style="color:#6e40c9" class="ic"/></svg>
+  <text class="wt" x="925" y="60" text-anchor="middle" font-size="30">GitHub Copilot app modernization</text>
+  <text class="ws" x="925" y="91" text-anchor="middle" font-size="18">AI-assisted upgrades and migrations for .NET and Java apps</text>
+ </g>
+ <path class="fl p" d="M145 528V572H410V338H447" marker-end="url(#m4p)"/>
+ <g class="rv" style="--d:7">
+  <rect class="nt cy" style="animation-delay:0s" x="455" y="300" width="230" height="76" rx="14"/>
+  <text class="wt" x="570" y="346" text-anchor="middle" font-size="23">Assess</text>
+  <circle class="badge" cx="455" cy="300" r="18"/><text class="badget" x="455" y="307" text-anchor="middle" font-size="20">2</text>
+  <rect class="nt cy" style="animation-delay:2s" x="705" y="160" width="230" height="76" rx="14"/>
+  <text class="wt" x="820" y="206" text-anchor="middle" font-size="23">Upgrade</text>
+  <rect class="nt cy" style="animation-delay:4s" x="985" y="160" width="230" height="76" rx="14"/>
+  <text class="wt" x="1100" y="206" text-anchor="middle" font-size="23">Migrate</text>
+  <rect class="nt cy" style="animation-delay:6s" x="1175" y="300" width="230" height="76" rx="14"/>
+  <text class="wt" x="1290" y="333" text-anchor="middle" font-size="20">CVEs · build fixes</text>
+  <text class="wt" x="1290" y="360" text-anchor="middle" font-size="20">unit tests</text>
+  <rect class="nt cy" style="animation-delay:8s" x="985" y="440" width="230" height="76" rx="14"/>
+  <text class="wt" x="1100" y="486" text-anchor="middle" font-size="23">Containerize</text>
+  <rect class="nt cy" style="animation-delay:10s" x="705" y="440" width="230" height="76" rx="14"/>
+  <text class="wt" x="820" y="486" text-anchor="middle" font-size="23">Deploy</text>
+ </g>
+ <path class="fl" d="M570 300V198H697" marker-end="url(#m4)"/>
+ <path class="fl" d="M935 198H977" marker-end="url(#m4)"/>
+ <path class="fl" d="M1215 198H1290V292" marker-end="url(#m4)"/>
+ <path class="fl" d="M1290 376V478H1223" marker-end="url(#m4)"/>
+ <path class="fl" d="M985 478H943" marker-end="url(#m4)"/>
+ <path class="fl" d="M705 478H570V384" marker-end="url(#m4)"/>
+ <g class="rv" style="--d:9">
+  <svg x="942" y="268" width="40" height="40" viewBox="0 0 24 24"><use href="#i-repeat" class="ic" style="color:var(--purple)"/></svg>
+  <text class="ink" x="962" y="340" text-anchor="middle" font-size="22" font-weight="700">Repeat per app, per wave</text>
+  <text class="mt" x="962" y="370" text-anchor="middle" font-size="17">Each pass lands as a pull request:</text>
+  <text class="mt" x="962" y="394" text-anchor="middle" font-size="17">code, tests, Dockerfile and IaC</text>
+  <text class="mt" x="820" y="560" text-anchor="middle" font-size="17">Azure dev/test first, then production</text>
+ </g>
+</svg></div><aside class="notes"><h4>The flow ★ (2:00)</h4><ul><li>This is the one slide to remember. Two entry points: if you already know the app, start in Copilot app modernization (②). If not, start with a portfolio assessment (①) using Azure Migrate, Dr. Migrate or CAST.</li><li>Findings don't sit in a report: they become GitHub issues, so every opportunity is tracked in the developer workflow.</li><li>Developers pick up those issues in the tools they already use, VS Code or Visual Studio, with no context switching.</li><li>Then the cycle: assess, upgrade the framework, migrate to Azure services, fix CVEs and build breaks and run unit tests, containerize, deploy to dev/test. Repeat per app and per wave.</li><li>For Azure DevOps shops: the same flow works against Azure Repos. The Modernize CLI runs locally or in Azure Pipelines. Only cloud-agent parallelism needs repos on github.com.</li></ul><div class="srcn">Sources: LevelUp deck slide 6 and speaker notes; Learn: batch assessment (cloud delegation requires github.com URLs).</div></aside></section><section class="slide " data-title="The modernization toolbox" data-time="1:00" aria-label="Slide 5: The modernization toolbox"><div class="eyebrow rv"><span class="ix">03</span> The toolbox</div><h2 class="rv" style="--d:1">One platform: engines plus the context you own</h2><p class="sub rv" style="--d:2">Engines do the work. Your standards and patterns make the output consistent.</p>
+<div class="body col sb" style="gap:14px">
+  <div class="lbl rv" style="--d:2">Engines</div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="node rv a-purple" style="--d:3;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-copilot"/></svg></span><span>App modernization in the IDE</span></div><div class="nb2">Guided assess, upgrade, migrate and deploy for .NET and Java in VS Code and Visual Studio.</div></div>
+    <div class="node rv a-purple" style="--d:4;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg></span><span>Modernize CLI</span></div><div class="nb2">Portfolio-scale assess, plan and execute. Runs locally or in CI.</div></div>
+    <div class="node rv a-purple" style="--d:5;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span>Agent mode + plan</span></div><div class="nb2">Multi-file changes and unsupported stacks. The developer steers.</div></div>
+    <div class="node rv a-purple" style="--d:6;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-pr"/></svg></span><span>Copilot coding agent</span></div><div class="nb2">Assign an issue and get a pull request back, many in parallel.</div></div>
+  </div>
+  <div class="row rv" style="--d:7;justify-content:space-around"><div class="arr " aria-hidden="true"><svg width="24" height="34" viewBox="0 0 24 34"><path class="fl" d="M12 32V11"/><path class="ah" d="M5 13l7-10 7 10z"/></svg></div><div class="arr " aria-hidden="true"><svg width="24" height="34" viewBox="0 0 24 34"><path class="fl" d="M12 32V11"/><path class="ah" d="M5 13l7-10 7 10z"/></svg></div><div class="arr " aria-hidden="true"><svg width="24" height="34" viewBox="0 0 24 34"><path class="fl" d="M12 32V11"/><path class="ah" d="M5 13l7-10 7 10z"/></svg></div><div class="arr " aria-hidden="true"><svg width="24" height="34" viewBox="0 0 24 34"><path class="fl" d="M12 32V11"/><path class="ah" d="M5 13l7-10 7 10z"/></svg></div></div>
+  <div class="lbl rv" style="--d:8">Context you control</div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="node rv a-teal" style="--d:9;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><span>Instructions and AGENTS.md</span></div><div class="nb2">Always-on standards: targets, naming, security, logging.</div></div>
+    <div class="node rv a-teal" style="--d:10;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><span>Skills and custom agents</span></div><div class="nb2">Reusable how-to, such as LDAP to Entra ID or RabbitMQ to Service Bus.</div></div>
+    <div class="node rv a-teal" style="--d:11;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span>Rulebooks</span></div><div class="nb2">Org-wide policy and targets, applied to every plan.</div></div>
+    <div class="node rv a-teal" style="--d:12;padding:18px 18px;gap:10px"><div class="nh"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span><span>MCP servers</span></div><div class="nb2">Your systems: inventory, tickets, docs, live data.</div></div>
+  </div>
+  <div class="callout a-purple rv" style="--d:13"><b>Combine, don't choose:</b> standards (instructions) + how-to (skills) + policy (rulebook) + execution (agent) + your systems (MCP) = consistent, reviewable change.</div>
+</div><aside class="notes"><h4>Engines vs. context (1:00)</h4><ul><li>Top row: the engines that change code. Bottom row: the context you write once and reuse, which is what makes output consistent across engineers and apps.</li><li>Mindset: use the proven product tools first, then add your own skills. Don't rebuild tooling for every project.</li><li>Chat and inline completions are still the daily driver for small fixes while you modernize.</li></ul><div class="srcn">Sources: LevelUp deck slides 15 and 29; Learn: rulebooks and customization.</div></aside></section><section class="slide " data-title="Supported scenarios" data-time="1:15" aria-label="Slide 6: Supported scenarios"><div class="eyebrow rv"><span class="ix">03</span> Supported scenarios</div><h2 class="rv" style="--d:1">What GitHub Copilot modernizes</h2><p class="sub rv" style="--d:2">Supported paths for .NET and Java, plus a pattern for everything else.</p>
+<div class="body col" style="gap:16px">
+ <div class="row" style="gap:14px;align-items:stretch;flex:1;min-height:0">
+  <div class="col sb" style="width:380px;gap:10px"><div class="lbl rv" style="--d:2">From</div>
+   <div class="node rv a-blue" style="--d:3;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span>.NET Framework · .NET Core / 6</span></div><div class="nb2" style="font-size:15px">ASP.NET, WCF, Windows services</div></div>
+   <div class="node rv a-blue" style="--d:4;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span>Java 8 / 11 · Spring Boot 2</span></div><div class="nb2" style="font-size:15px">Maven or Gradle projects</div></div>
+   <div class="node rv a-blue" style="--d:5;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-server"/></svg><span>Tomcat · JBoss EAP · WebLogic · WebSphere</span></div><div class="nb2" style="font-size:15px">On-premises, VMs, other clouds</div></div>
+   <div class="node rv a-blue" style="--d:6;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Containers on EKS · GKE · OpenShift</span></div><div class="nb2" style="font-size:15px">Or on-premises Kubernetes</div></div>
+   <div class="node rv a-blue" style="--d:7;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span>SQL Server · Oracle · PostgreSQL · MySQL</span></div><div class="nb2" style="font-size:15px">The data tier moves with the app</div></div>
+  </div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card rv" style="--d:8;flex:1;display:flex;flex-direction:column;gap:13px;padding:18px 22px;justify-content:space-between">
+   <div class="lbl c a-purple" style="color:var(--purple-ink)">What Copilot does</div>
+   <div class="row rv a-purple" style="--d:9;gap:12px;align-items:center"><span class="num">1</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Upgrade runtime and framework</div><div style="font-size:17px;color:var(--muted)">Target .NET 8, 9 or 10 · Java 17, 21 or 25</div></div></div>
+   <div class="row rv a-purple" style="--d:10;gap:12px;align-items:center"><span class="num">2</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Fix APIs and builds</div><div style="font-size:17px;color:var(--muted)">OpenRewrite recipes, deprecated APIs, compile errors</div></div></div>
+   <div class="row rv a-purple" style="--d:11;gap:12px;align-items:center"><span class="num">3</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Resolve dependencies and CVEs</div><div style="font-size:17px;color:var(--muted)">Compatible versions, direct and transitive</div></div></div>
+   <div class="row rv a-purple" style="--d:12;gap:12px;align-items:center"><span class="num">4</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Make it cloud-ready</div><div style="font-size:17px;color:var(--muted)">Identity, configuration, secrets, storage</div></div></div>
+   <div class="row rv a-purple" style="--d:13;gap:12px;align-items:center"><span class="num">5</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Containerize</div><div style="font-size:17px;color:var(--muted)">Dockerfiles, Linux or Windows, push to ACR</div></div></div>
+   <div class="row rv a-purple" style="--d:14;gap:12px;align-items:center"><span class="num">6</span><div><div style="font-size:21px;font-weight:700;line-height:1.2">Deploy</div><div style="font-size:17px;color:var(--muted)">IaC and pipelines: GitHub Actions or Azure DevOps</div></div></div>
+  </div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="col sb" style="width:330px;gap:10px"><div class="lbl rv" style="--d:15">To Azure</div>
+   <div class="node rv a-teal" style="--d:16;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg><span>App Service</span></div><div class="nb2" style="font-size:15px">Managed PaaS for web apps</div></div>
+   <div class="node rv a-teal" style="--d:17;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Container Apps · AKS</span></div><div class="nb2" style="font-size:15px">Including Windows containers on AKS</div></div>
+   <div class="node rv a-teal" style="--d:18;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span>Azure SQL · PostgreSQL · MySQL</span></div><div class="nb2" style="font-size:15px">Flexible Server and managed instances</div></div>
+   <div class="node rv a-teal" style="--d:19;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Entra ID · managed identity · Key Vault</span></div><div class="nb2" style="font-size:15px">No passwords in config</div></div>
+  </div>
+ </div>
+ <div class="callout a-amber rv" style="--d:20"><b>Not on a supported path?</b> PHP, Classic ASP, VB6 and JavaScript front ends: use <b>agent mode + custom instructions + skills</b>, scoped and reviewed like any other change.</div>
+</div><aside class="notes"><h4>Scenarios (1:15)</h4><ul><li>Left to right: what you have, what Copilot does to it, where it lands on Azure.</li><li>Supported upgrade targets in the modernization agent today: .NET 8, 9 or 10 and OpenJDK 11, 17, 21 or 25. Check the Learn languages page before the meeting; it changes often.</li><li>What the app modernization extension automates: OpenRewrite migration recipes, deprecated APIs, dependency versions, Maven and Gradle build files, CVE detection and compilation fixes.</li><li>Containerization: Docker runtime, Linux or Windows containers, images built and pushed to Azure Container Registry from GitHub, Azure DevOps or GitLab pipelines.</li><li>Database readiness assessments (SQL Server to Azure SQL, Oracle to PostgreSQL) are in public preview.</li><li>Anything off the supported paths is a custom-instructions job: still Copilot, just guided by your own patterns.</li></ul><div class="srcn">Sources: LevelUp deck slides 8–9; Learn: batch assessment (targets, database preview), languages and frameworks.</div></aside></section><section class="slide " data-title="Which tool for which job" data-time="0:45" aria-label="Slide 7: Which tool for which job"><div class="eyebrow rv"><span class="ix">03</span> The cheat sheet</div><h2 class="rv" style="--d:1">Which tool for which job?</h2><p class="sub rv" style="--d:2">Match the scenario to the capability. The power is in the combination.</p>
+<div class="body col" style="gap:18px">
+ <table class="hm rv" style="--d:2"><thead><tr><th>Scenario</th><th>App modernization<br>(IDE)</th><th>Modernize<br>CLI</th><th>Agent<br>mode</th><th>Coding<br>agent</th><th>Instructions<br>+ rulebooks</th><th>Skills</th></tr></thead><tbody><tr class="rv" style="--d:3"><td>Upgrade .NET or Java on a supported path</td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="n">—</span></td></tr><tr class="rv" style="--d:4"><td>Assess a whole portfolio of repos</td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="n">—</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="n">—</span></td></tr><tr class="rv" style="--d:5"><td>Unsupported stack (PHP, Classic ASP, VB6)</td><td><span class="n">—</span></td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td></tr><tr class="rv" style="--d:6"><td>Generate IaC (Bicep or Terraform)</td><td><span class="h">Helps</span></td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td></tr><tr class="rv" style="--d:7"><td>Enforce org standards everywhere</td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="n">—</span></td></tr><tr class="rv" style="--d:8"><td>Teach a repeatable migration pattern</td><td><span class="n">—</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td></tr><tr class="rv" style="--d:9"><td>Many low-complexity apps at once</td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="n">—</span></td><td><span class="b"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Best fit</span></td><td><span class="h">Helps</span></td><td><span class="h">Helps</span></td></tr></tbody></table>
+ <div class="src">Illustrative guidance based on Microsoft field experience. Most real work combines two or three of these.</div>
+</div><aside class="notes"><h4>Cheat sheet (0:45)</h4><ul><li>This is a reference slide; don't read it. Pick two rows that match the customer's estate.</li><li>Supported .NET or Java upgrade: the app modernization tools first. Portfolio: the Modernize CLI. Odd stacks: agent mode plus skills. Volume: the coding agent or CLI cloud delegation.</li><li>Instructions and rulebooks help everywhere because they carry your standards into every tool.</li></ul><div class="srcn">Sources: LevelUp deck slide 16 (adapted, columns extended for the Modernize CLI and coding agent).</div></aside></section><section class="slide " data-title="Assessment and code analysis" data-time="1:15" aria-label="Slide 8: Assessment and code analysis"><div class="eyebrow rv"><span class="ix">04</span> Assessment and code analysis</div><h2 class="rv" style="--d:1">Assess the whole portfolio in one run</h2><p class="sub rv" style="--d:2">Batch assessment scans every repo on two tracks and rolls the results into one report.</p>
+<div class="body col" style="gap:16px">
+ <div class="row" style="gap:0;align-items:stretch;flex:1;min-height:0">
+  <div class="col" style="width:280px;gap:12px;justify-content:center"><div class="lbl rv" style="--d:2">Input · repos.json</div>
+   <div class="node rv a-blue" style="--d:3;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16"><use href="#i-gh"/></svg><span>GitHub repos</span></div><div class="nb2" style="font-size:15px">Local run or parallel cloud agents</div></div>
+   <div class="node rv a-blue" style="--d:4;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg><span>Azure Repos · GitLab</span></div><div class="nb2" style="font-size:15px">Git URL, local execution</div></div>
+   <div class="node rv a-blue" style="--d:5;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg><span>Local paths</span></div><div class="nb2" style="font-size:15px">Private code stays on your machine</div></div>
+   <div class="node rv a-blue" style="--d:6;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Azure Migrate starter file</span></div><div class="nb2" style="font-size:15px">Reports flow back to your project</div></div>
+  </div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="col" style="width:290px;gap:12px;justify-content:center"><div class="lbl rv" style="--d:7">Run</div>
+   <div class="term mono rv" style="--d:8;font-size:15px"><span class="p">$</span> modernize assess<br>&nbsp;&nbsp;--source repos.json</div>
+   <div class="node rv a-purple" style="--d:9"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Local</span></div><div class="nb2" style="font-size:15px">One repo after another. Any Git host or local path.</div></div>
+   <div class="node fill rv" style="--d:10"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span>Cloud agents</span></div><div class="nb2" style="font-size:15px">All repos in parallel. github.com URLs only.</div></div>
+  </div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="col" style="flex:1;gap:12px;justify-content:center"><div class="lbl rv" style="--d:11">Two tracks per app</div>
+   <div class="card tp a-red rv" style="--d:12;padding:14px 16px"><h3 style="font-size:20px">Issue scanning: what to fix</h3><div class="chips" style="margin-top:8px"><span class="chip t a-red"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg>Upgrade · Java, .NET</span><span class="chip t a-red"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Cloud readiness · Java, .NET</span><span class="chip t a-red"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Security: CVE + CWE · Java today</span></div></div>
+   <div class="card tp a-teal rv" style="--d:13;padding:14px 16px"><h3 style="font-size:20px">Codebase insights: how it's built</h3><div class="chips" style="margin-top:8px"><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Architecture</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg>API contracts</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Configuration</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Business workflows</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Dependencies</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Data model</span></div></div>
+   <div class="node rv a-amber" style="--d:14;padding:10px 14px"><div class="nh" style="font-size:17px"><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span>Database readiness (preview)</span></div><div class="nb2" style="font-size:15px">SQL Server to Azure SQL · Oracle to PostgreSQL</div></div>
+  </div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="col" style="width:220px;gap:12px;justify-content:center"><div class="lbl rv" style="--d:15">Output</div>
+   <div class="node rv a-green" style="--d:16;padding:11px 14px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span>Per-repo report</span></div><div class="nb2" style="font-size:15px">Drill-down detail</div></div>
+   <div class="node fill rv" style="--d:17;background:var(--n-teal)"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Aggregated report</span></div><div class="nb2" style="font-size:15px">Dashboard, recommendations, waves</div></div>
+  </div>
+ </div>
+ <div class="row rv" style="--d:18;gap:10px;align-items:center"><span class="lbl" style="margin-right:6px">Technique</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Turn on Full analysis for insights</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Set targets: .NET 10, Java 21</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Add --prompt for goal and scope</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Go deeper per app with @upgrade</span></div>
+</div><aside class="notes"><h4>Assessment (1:15)</h4><ul><li>List repos once in repos.json: GitHub URLs, Azure Repos or GitLab URLs, or local paths. Azure Migrate can generate a starter file and the reports upload back to it.</li><li>Two execution modes. Local runs repos one at a time and works with any Git host. Cloud delegation runs them in parallel on Copilot cloud agents but only accepts github.com URLs. For Azure Repos, use local runs or put the CLI in Azure Pipelines.</li><li>Two tracks: issue scanning (upgrade, cloud readiness, security) finds what to fix. Codebase insights (only with Full analysis) documents architecture, APIs, config, workflows, dependencies and the data model.</li><li>Be precise on security: the Security domain is Java-only today, with .NET and JavaScript on the roadmap. For .NET, add a NuGet audit.</li><li>Technique: for one app, pair the portfolio scan with the .NET Upgrade agent (@upgrade) for API- and package-level detail.</li></ul><div class="srcn">Sources: Learn: Batch assessment with the GitHub Copilot modernization agent (updated 11/17/2026).</div></aside></section><section class="slide " data-title="From findings to a roadmap" data-time="1:00" aria-label="Slide 9: From findings to a roadmap"><div class="eyebrow rv"><span class="ix">04</span> Assessment and code analysis</div><h2 class="rv" style="--d:1">From findings to a migration roadmap</h2><p class="sub rv" style="--d:2">The aggregated report turns scan results into decisions, and waves turn decisions into momentum.</p>
+<div class="body row" style="gap:28px;align-items:stretch">
+ <div class="card rv" style="--d:2;flex:1.15;display:flex;flex-direction:column;gap:14px;justify-content:space-between">
+  <div class="lbl">Inside the aggregated report</div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">
+   <div class="card" style="padding:16px 12px;text-align:center;box-shadow:none"><div style="font-size:32px;font-weight:800">Apps</div><div class="muted" style="font-size:17px">portfolio health</div></div>
+   <div class="card" style="padding:16px 12px;text-align:center;box-shadow:none"><div style="font-size:32px;font-weight:800">Tech mix</div><div class="muted" style="font-size:17px">frameworks in use</div></div>
+   <div class="card" style="padding:16px 12px;text-align:center;box-shadow:none"><div style="font-size:32px;font-weight:800">Effort</div><div class="muted" style="font-size:17px">small or large program</div></div>
+  </div>
+  <div class="lbl" style="margin-top:2px">Recommendations</div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">
+   <div class="row rv a-teal" style="--d:3;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg><span>Azure services</span></div><div class="row rv a-teal" style="--d:4;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span>Target platform</span></div><div class="row rv a-teal" style="--d:5;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg><span>Upgrade path</span></div>
+   <div class="row rv a-teal" style="--d:6;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Cost estimate</span></div><div class="row rv a-teal" style="--d:7;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>Migration strategy</span></div><div class="row rv a-teal" style="--d:8;gap:8px;align-items:center;background:var(--teal-tint);border-radius:10px;padding:13px 12px;font-size:18px;font-weight:600;color:var(--teal-ink)"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg><span>Migration waves</span></div>
+  </div>
+  <div class="lbl" style="margin-top:2px">App matrix</div>
+  <div class="col rv" style="--d:9;gap:11px">
+   <div class="row" style="gap:8px;align-items:center;font-size:18px"><span style="width:110px">App A</span><span style="height:20px;width:34%;background:var(--red);border-radius:6px"></span><span style="height:20px;width:22%;background:var(--amber);border-radius:6px"></span><span style="height:20px;width:12%;background:var(--line);border-radius:6px"></span></div>
+   <div class="row" style="gap:8px;align-items:center;font-size:18px"><span style="width:110px">App B</span><span style="height:20px;width:8%;background:var(--red);border-radius:6px"></span><span style="height:20px;width:30%;background:var(--amber);border-radius:6px"></span><span style="height:20px;width:18%;background:var(--line);border-radius:6px"></span></div>
+   <div class="row" style="gap:8px;align-items:center;font-size:18px"><span style="width:110px">App C</span><span style="height:20px;width:18%;background:var(--red);border-radius:6px"></span><span style="height:20px;width:12%;background:var(--amber);border-radius:6px"></span><span style="height:20px;width:30%;background:var(--line);border-radius:6px"></span></div>
+   <div class="row" style="gap:14px;font-size:16px;color:var(--muted)"><span>■ <span style="color:var(--red)">Mandatory</span></span><span>■ <span style="color:var(--amber)">Potential</span></span><span>■ Optional</span><span>· effort sizing · links to each app report</span></div>
+  </div>
+ </div>
+ <div class="col sb" style="flex:1;gap:16px">
+  <div class="lbl rv" style="--d:10">Waves compound</div>
+  <div class="rv" style="--d:11"><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><b>Wave 1 · quick wins</b><span class="muted">Calibrate skills and CI</span></div><div style="height:54px;width:38%;background:var(--purple-tint);color:var(--purple-ink);border-radius:10px;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:17px">5 apps</div></div>
+  <div class="rv" style="--d:12"><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><b>Wave 2 · core cloud</b><span class="muted">Reuse wave 1 artifacts</span></div><div style="height:54px;width:52%;background:var(--purple-tint);color:var(--purple-ink);border-radius:10px;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:17px">5 apps</div></div>
+  <div class="rv" style="--d:13"><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><b>Wave 3 · scale out</b><span class="muted">Double the throughput</span></div><div style="height:54px;width:74%;background:var(--purple-tint);color:var(--purple-ink);border-radius:10px;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:17px">10 apps</div></div>
+  <div class="rv" style="--d:14"><div style="display:flex;justify-content:space-between;font-size:19px;margin-bottom:6px"><b>Wave 4 · parallel</b><span class="muted">Fan out with agents</span></div><div style="height:54px;width:100%;background:var(--n-purple);color:#fff;border-radius:10px;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:17px">50+ apps/quarter</div></div>
+  <div class="callout a-purple rv" style="--d:15;font-size:18px">Each wave reuses <b>skills, IaC modules and pipelines</b>. Upgrade work is separated from migration work up front.</div>
+ </div>
+</div><aside class="notes"><h4>Roadmap (1:00)</h4><ul><li>Left: what's in the aggregated report. A dashboard, six kinds of recommendation (Azure services, target platform, upgrade path, cost estimate, migration strategy, migration waves) and an app matrix with mandatory, potential and optional issues.</li><li>Shared dependencies are decided once for the portfolio, so you avoid per-app rework.</li><li>Right: why waves matter. Wave 1 calibrates the skills and CI; later waves reuse them. The app counts are illustrative from Factory field experience; the Learn report itself suggests quick wins, core cloud and long-term bets.</li></ul><div class="srcn">Sources: Learn: Batch assessment, 'Understanding the aggregated report'; LevelUp deck slide 20.</div></aside></section><section class="slide " data-title="End-to-end execution plan" data-time="1:15" aria-label="Slide 10: End-to-end execution plan"><div class="eyebrow rv"><span class="ix">05</span> End-to-end execution plan</div><h2 class="rv" style="--d:1">A proven plan: nine steps in three phases</h2><p class="sub rv" style="--d:2">Typical sprint: about four weeks for 1–5 apps, once the prerequisites are in place.</p>
+<div class="body col" style="gap:16px">
+ <div class="row" style="gap:0;align-items:stretch;flex:1;min-height:0">
+  <div class="card tp a-blue rv" style="--d:2;flex:1;display:flex;flex-direction:column;gap:22px;padding:20px 22px;justify-content:space-between"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><h3 style="margin:0;font-size:25px">Foundation</h3></div><div class="row rv a-blue" style="--d:3;gap:14px;align-items:flex-start"><span class="num">1</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Portfolio review</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Rationalize with assessment tools</div></div></div><div class="row rv a-blue" style="--d:4;gap:14px;align-items:flex-start"><span class="num">2</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Code assessment</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Copilot app modernization on the source</div></div></div><div class="row rv a-blue" style="--d:5;gap:14px;align-items:flex-start"><span class="num">3</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Landing zone + IaC</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Bicep or Terraform, App Insights, Azure Monitor</div></div></div><div class="look" style="margin-top:0">Output: rationalized app list, reports, landing zone</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card tp a-purple rv" style="--d:6;flex:1;display:flex;flex-direction:column;gap:22px;padding:20px 22px;justify-content:space-between"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><h3 style="margin:0;font-size:25px">Modernize</h3></div><div class="row rv a-purple" style="--d:7;gap:14px;align-items:flex-start"><span class="num">4</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Version upgrade</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Legacy to supported .NET and Java</div></div></div><div class="row rv a-purple" style="--d:8;gap:14px;align-items:flex-start"><span class="num">5</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Database with the app</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Azure SQL, PostgreSQL, MySQL; Oracle AI-assisted</div></div></div><div class="row rv a-purple" style="--d:9;gap:14px;align-items:flex-start"><span class="num">6</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Code remediation</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">App modernization, custom instructions, containers</div></div></div><div class="look" style="margin-top:0">Output: upgraded, cloud-ready code in PRs</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card tp a-green rv" style="--d:10;flex:1;display:flex;flex-direction:column;gap:22px;padding:20px 22px;justify-content:space-between"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-ship"/></svg></span><h3 style="margin:0;font-size:25px">Ship</h3></div><div class="row rv a-green" style="--d:11;gap:14px;align-items:flex-start"><span class="num">7</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Deployment tooling</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">GitHub Actions or Azure DevOps (or GitLab)</div></div></div><div class="row rv a-green" style="--d:12;gap:14px;align-items:flex-start"><span class="num">8</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Deploy + smoke test</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">Lower environments first</div></div></div><div class="row rv a-green" style="--d:13;gap:14px;align-items:flex-start"><span class="num">9</span><div><div style="font-size:22px;font-weight:700;line-height:1.2">Handover</div><div style="font-size:18px;color:var(--muted);line-height:1.3;margin-top:3px">You own validation and the production go-live</div></div></div><div class="look" style="margin-top:0">Output: pipelines, dev/test deployment, handover</div></div>
+ </div>
+ <div class="row rv" style="--d:14;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" style="margin-right:6px">Prerequisites</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Enterprise-grade landing zone</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>App portfolio list</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Copilot licenses</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg>Repo + pipeline access</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Owners for testing</span></div>
+</div><aside class="notes"><h4>Macro plan (1:15)</h4><ul><li>This is the macro plan Microsoft uses in Cloud Accelerate Factory engagements: three phases, nine steps.</li><li>Foundation: rationalize the portfolio, assess the code with Copilot, and stand up the landing zone with IaC.</li><li>Modernize: upgrade the framework first, move the database with the app, then remediate code (app modernization extension, custom instructions for cross-language work, containerization).</li><li>Ship: pipelines in GitHub Actions or Azure DevOps, deploy to lower environments with smoke tests, then hand over. The customer owns functional validation and testing; production is a joint decision after review.</li><li>Typical duration is about four weeks per sprint of 1–5 apps when prerequisites are met. If relevant, mention Microsoft can co-deliver through Cloud Accelerate Factory (zero cost, nomination-based).</li></ul><div class="srcn">Sources: LevelUp deck slides 7–8 (engagement process, requirements, scope).</div></aside></section><section class="slide " data-title="Generate, review, execute" data-time="1:00" aria-label="Slide 11: Generate, review, execute"><div class="eyebrow rv"><span class="ix">05</span> End-to-end execution plan</div><h2 class="rv" style="--d:1">Generate the plan, review it, then execute</h2><p class="sub rv" style="--d:2">One command turns findings, policy and skills into a reviewable task list.</p>
+<div class="body col se" style="gap:22px">
+ <div class="flowrow" style="gap:0;height:250px">
+  <div class="node rv a-blue" style="--d:2;width:222px"><div class="nh"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Inputs</span></div><ul class="list a-blue"><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Goal prompt</li><li><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Assessment findings</li><li><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Rulebook</li><li><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Skills</li></ul></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node fill rv" style="--d:3;width:190px;justify-content:center"><div class="nh"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg><span>plan create</span></div><div class="nb2">Builds the task list</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node rv a-teal" style="--d:4;width:262px"><div class="nh"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span>Artifacts</span></div><ul class="list a-teal"><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:17px">plan.md</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:17px">tasks.json</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:15px">rulebook-<br>compliance.md</span></li></ul></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node gate rv" style="--d:5;width:150px;justify-content:center;text-align:center;align-items:center"><div class="nh" style="flex-direction:column"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Review</span></div><div class="nb2">Approve scope</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node fill rv" style="--d:6;width:200px"><div class="nh"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg><span>plan execute</span></div><ul class="list" style="--acc:#fff"><li style="color:#fff"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Code changes</li><li style="color:#fff"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Build validation</li><li style="color:#fff"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>CVE scan</li><li style="color:#fff"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg>Commits</li></ul></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node rv a-green" style="--d:7;width:214px"><div class="nh"><svg class="ic" aria-hidden="true"><use href="#i-pr"/></svg><span>PR + CI gates</span></div><ul class="list a-green"><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Required checks</li><li><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Copilot code review</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Human approval</li></ul></div>
+ </div>
+ <div class="row" style="gap:22px;align-items:stretch">
+  <div class="term mono rv" style="--d:8;flex:1;font-size:18px"><span class="c"># in the app repo, with the rulebook configured</span><br><span class="p">$</span> modernize plan create <span class="s">"migrate to Azure Container Apps"</span><br><span class="c"># review plan.md and rulebook-compliance.md, then</span><br><span class="p">$</span> modernize plan execute</div>
+  <div class="callout a-amber rv" style="--d:9;flex:1.15;font-size:21px;display:flex;align-items:center"><span><b>Treat the plan as a contract.</b> Separate runtime upgrades, hosting changes and refactors. Give each one acceptance and rollback criteria, and stop at the phase that was approved.</span></div>
+ </div>
+</div><aside class="notes"><h4>Plan mechanics (1:00)</h4><ul><li>plan create takes your goal prompt and automatically pulls in the rulebook (from the configured central repo) and any matching skills under .github/skills.</li><li>It writes plan.md, rulebook-compliance.md and .metadata/tasks.json. Review those before anything runs.</li><li>plan execute runs the tasks: code changes, build validation, CVE scans and commits. It still lands as a PR behind your normal gates and a human approver.</li><li>Line to land: the compliance report is a review aid, not a pass or fail gate.</li></ul><div class="srcn">Sources: Learn: rulebooks ('Create a plan that uses the rulebook', 'Execute and validate the plan'); customization (skill detection).</div></aside></section><section class="slide " data-title="Rulebooks" data-time="1:15" aria-label="Slide 12: Rulebooks"><div class="eyebrow rv"><span class="ix">06</span> Rulebooks</div><h2 class="rv" style="--d:1">Write your standards once as a rulebook</h2><p class="sub rv" style="--d:2">Org policy becomes context the agent applies when it assesses, plans and executes.</p>
+<div class="body col sb" style="gap:18px">
+ <div class="flowrow" style="gap:0">
+  <div class="node  rv a-teal" style="--d:2;width:210px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span>agent-rulebook.md</span></div><div class="nb2" style="font-size:15px">Your policy in plain Markdown</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node fill rv" style="--d:3;width:200px;background:var(--n-teal)"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg><span>rulebook create</span></div><div class="nb2" style="font-size:15px">Agent-optimized and pushed</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node rv a-teal" style="--d:4;width:226px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-gh"/></svg><span>Central repo</span></div><ul class="list a-teal"><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:14px">charter.md</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:14px">targets.md</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="mono" style="font-size:14px">policies.md</span></li></ul></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node  rv a-teal" style="--d:5;width:200px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg><span>portfolio_url</span></div><div class="nb2" style="font-size:15px">Config file or environment variable</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node fill rv" style="--d:6;width:200px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>Plan + execute</span></div><div class="nb2" style="font-size:15px">Policies picked up automatically</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="node gate rv a-teal" style="--d:7;width:200px"><div class="nh" style="font-size:18px"><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg><span>Compliance report</span></div><div class="nb2" style="font-size:15px">Rule-by-rule coverage to review</div></div>
+ </div>
+ <div class="row" style="gap:20px;align-items:stretch">
+  <div class="card rv" style="--d:8;flex:1"><div class="lbl" style="margin-bottom:14px">What goes in a rulebook</div><div class="chips lg" style="gap:12px"><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Target frameworks and Azure services</span><span class="chip t a-red"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Prohibited patterns</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Identity and secrets</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Health endpoints and telemetry</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Required custom skills</span><span class="chip t a-teal"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg>Validation evidence</span></div></div>
+  <div class="card rv" style="--d:9;flex:1.1;display:flex;flex-direction:column;gap:12px"><div class="lbl">Example: our .NET rulebook</div><div class="row" style="gap:12px;align-items:center;font-size:20px"><span class="chip t a-purple mono" style="font-size:14px">NET-01</span><span>Per-project compatibility evidence</span></div><div class="row" style="gap:12px;align-items:center;font-size:20px"><span class="chip t a-purple mono" style="font-size:14px">NET-02</span><span>Runtime and hosting decision (.NET 10 LTS)</span></div><div class="row" style="gap:12px;align-items:center;font-size:20px"><span class="chip t a-purple mono" style="font-size:14px">NET-03</span><span>Dependency audit: direct and transitive</span></div><div class="row" style="gap:12px;align-items:center;font-size:20px"><span class="chip t a-purple mono" style="font-size:14px">NET-04</span><span>Build, behavior and real-database tests</span></div><div class="row" style="gap:12px;align-items:center;font-size:20px"><span class="chip t a-purple mono" style="font-size:14px">NET-05</span><span>Approval boundaries and rollback</span></div></div>
+ </div>
+ <div class="row rv" style="--d:10;gap:0;border-radius:12px;overflow:hidden;font-size:20px;text-align:center">
+  <div style="flex:1;padding:16px;background:var(--blue-tint);color:var(--blue-ink)"><b>Assessment</b> · what we found</div>
+  <div style="flex:1;padding:16px;background:var(--teal-tint);color:var(--teal-ink)"><b>Rulebook</b> · what we require</div>
+  <div style="flex:1;padding:16px;background:var(--purple-tint);color:var(--purple-ink)"><b>Skills</b> · how we do it</div>
+  <div style="flex:1;padding:16px;background:var(--green-tint);color:var(--green-ink)"><b>CI</b> · proof it worked</div>
+ </div>
+</div><aside class="notes"><h4>Rulebooks (1:15)</h4><ul><li>A rulebook captures guardrails, prohibited patterns, required capabilities, required skills, and target frameworks and services, across every app.</li><li>Flow: write agent-rulebook.md, run 'modernize rulebook create --push-git-url', which produces charter.md, targets.md and policies.md in a central repo. Point portfolio_url (or MODERNIZE_PORTFOLIO_URL) at it. Precedence: environment variable, then user config, then repo config.</li><li>plan create fetches it automatically, with no extra flag. Review plan.md and rulebook-compliance.md before executing.</li><li>Our demo rulebook has five .NET controls, NET-01 to NET-05. It's a shared evidence standard, not a shared migration target.</li><li>The bottom strip is the mental model: the assessment says what we found, the rulebook what we require, skills how we do it, and CI proves it worked.</li></ul><div class="srcn">Sources: Learn: Generate and use rulebooks with the Modernize CLI (updated 11/17/2026); demo rulebook agent-rulebook.md.</div></aside></section><section class="slide " data-title="Customization with skills" data-time="1:00" aria-label="Slide 13: Customization with skills"><div class="eyebrow rv"><span class="ix">07</span> Customization</div><h2 class="rv" style="--d:1">Teach Copilot your patterns</h2><p class="sub rv" style="--d:2">Instructions carry your standards; skills carry your proven migrations. The agent finds them automatically.</p>
+<div class="body row" style="gap:26px;align-items:stretch">
+ <div class="col sb" style="flex:1.05;gap:10px"><div class="lbl rv" style="--d:2">Layers of context</div>
+  <div class="row rv a-blue" style="--d:3;gap:14px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div style="flex:1"><div style="font-size:21px;font-weight:700">Repository instructions</div><div class="mono" style="font-size:15px;color:var(--ink2)">.github/copilot-instructions.md</div></div><div style="font-size:17px;color:var(--soft);width:200px;text-align:end">Always on, repo-wide</div></div>
+  <div class="row rv a-blue" style="--d:4;gap:14px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><div style="flex:1"><div style="font-size:21px;font-weight:700">Path instructions</div><div class="mono" style="font-size:15px;color:var(--ink2)">.github/instructions/*.instructions.md</div></div><div style="font-size:17px;color:var(--soft);width:200px;text-align:end">Always on, by path</div></div>
+  <div class="row rv a-purple" style="--d:5;gap:14px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><div style="flex:1"><div style="font-size:21px;font-weight:700">AGENTS.md</div><div class="mono" style="font-size:15px;color:var(--ink2)">repo root</div></div><div style="font-size:17px;color:var(--soft);width:200px;text-align:end">Shared across AI agents</div></div>
+  <div class="row rv a-teal" style="--d:6;gap:14px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><div style="flex:1"><div style="font-size:21px;font-weight:700">Skills</div><div class="mono" style="font-size:15px;color:var(--ink2)">.github/skills/&lt;name&gt;/SKILL.md</div></div><div style="font-size:17px;color:var(--soft);width:200px;text-align:end">On demand, per task</div></div>
+  <div class="row rv a-amber" style="--d:7;gap:14px;align-items:center;background:var(--tint);border-radius:12px;padding:16px 18px"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span><div style="flex:1"><div style="font-size:21px;font-weight:700">MCP servers</div><div class="mono" style="font-size:15px;color:var(--ink2)">repository settings</div></div><div style="font-size:17px;color:var(--soft);width:200px;text-align:end">Your systems and data</div></div>
+ </div>
+ <div class="col sb" style="flex:1;gap:12px">
+  <div class="lbl rv" style="--d:8">Anatomy of a skill</div>
+  <div class="term mono rv" style="--d:9;font-size:18px;line-height:1.6;padding:18px 20px"><span class="c">---</span><br><span class="p">name:</span> rabbitmq-to-service-bus<br><span class="p">description:</span> <span class="s">Migrate from RabbitMQ with AMQP</span><br><span class="s">&nbsp;&nbsp;to Azure Service Bus for messaging</span><br><span class="c">---</span><br>## Overview · ## Steps · ## Sample code<br>## Verification checks</div>
+  <div class="row rv" style="--d:10;gap:12px">
+   <div class="card a-green" style="flex:1;padding:16px 18px;border-color:var(--green)"><div style="font-size:18px;font-weight:700;color:var(--green-ink)"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Specific description</div><div style="font-size:18px;margin-top:6px">"Replace direct JDBC calls with Spring Data repositories"</div></div>
+   <div class="card a-red" style="flex:1;padding:16px 18px;border-color:var(--red)"><div style="font-size:18px;font-weight:700;color:var(--red-ink)"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Vague description</div><div style="font-size:18px;margin-top:6px">"Messaging migration" · "Improve code"</div></div>
+  </div>
+  <div class="callout a-teal rv" style="--d:11;font-size:19px"><b>Check it was used:</b> the plan's <span class="mono">tasks.json</span> lists the skill under <span class="mono">"skills"</span>. Rulebooks can require specific skills.</div>
+ </div>
+</div><aside class="notes"><h4>Customization (1:00)</h4><ul><li>Left: where context lives. copilot-instructions.md for repo-wide Copilot rules, path-specific .instructions.md files, AGENTS.md for rules shared across agents, skills for task-specific workflows, and MCP for your systems.</li><li>Right: a skill is a SKILL.md under .github/skills/&lt;name&gt;/ with front matter, an overview, steps, sample code and verification checks.</li><li>The description field matters most: the agent matches it to your migration prompt. Be specific.</li><li>Verify detection in tasks.json. Availability on disk isn't proof the skill was used.</li><li>Governance: the customer owns their instructions and skills. Protect them with CODEOWNERS like any other code.</li></ul><div class="srcn">Sources: Learn: Customize the GitHub Copilot modernization agent; GitHub Docs: custom instructions, AGENTS.md and skills.</div></aside></section><section class="slide " data-title="Refactoring and migration workflows" data-time="1:00" aria-label="Slide 14: Refactoring and migration workflows"><div class="eyebrow rv"><span class="ix">08</span> Refactoring and migration workflows</div><h2 class="rv" style="--d:1">Sequential for complexity, parallel for volume</h2><p class="sub rv" style="--d:2">The same skills and standards power both modes.</p>
+<div class="body col" style="gap:18px">
+ <div class="row" style="gap:22px;align-items:stretch;flex:1;min-height:0">
+  <div class="card tp a-teal rv" style="--d:2;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><h3 style="margin:0">Sequential</h3><span class="chip t a-teal">Agent mode in the IDE</span></div><svg class="dg" viewBox="0 0 620 170" style="height:205px" aria-hidden="true">
+ <defs><marker id="m14" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ahm" d="M0 0L10 5L0 10z"/></marker></defs>
+ <rect x="0" y="45" width="150" height="80" rx="14" stroke-width="1.5" style="fill:var(--blue-tint);stroke:var(--blue);"/>
+ <svg x="58" y="56" width="34" height="34" viewBox="0 0 24 24"><use href="#i-user" class="ic" style="color:var(--blue)"/></svg>
+ <text class="ink" x="75" y="112" text-anchor="middle" font-size="17" font-weight="700">Developer</text>
+ <path class="fl" d="M152 70H218" marker-end="url(#m14)"/><path class="fl" d="M226 100H160" marker-end="url(#m14)"/>
+ <rect x="226" y="45" width="150" height="80" rx="14" class="nt"/>
+ <svg x="284" y="56" width="34" height="34" viewBox="0 0 24 24"><use href="#i-copilot" class="ic" style="color:#fff"/></svg>
+ <text class="wt" x="301" y="112" text-anchor="middle" font-size="17">Agent mode</text>
+ <path class="fl" d="M378 85H420" marker-end="url(#m14)"/>
+ <g font-size="15" font-weight="700">
+  <rect x="428" y="10" width="190" height="40" rx="10" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="523" y="36" text-anchor="middle">Step 1 · review</text>
+  <rect x="428" y="65" width="190" height="40" rx="10" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="523" y="91" text-anchor="middle">Step 2 · review</text>
+  <rect x="428" y="120" width="190" height="40" rx="10" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="523" y="146" text-anchor="middle">Step 3 · review</text>
+ </g>
+</svg>
+   <div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Best for</b><span style="color:var(--soft)">Complex apps: custom auth, LDAP, batch jobs, odd dependencies</span></div><div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Human role</b><span style="color:var(--soft)">Guides the agent and reviews every step</span></div><div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Result</b><span style="color:var(--soft)">Consistent output on the edge cases</span></div></div>
+  <div class="card tp a-purple rv" style="--d:3;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><h3 style="margin:0">Parallel</h3><span class="chip t a-purple">Copilot coding agent</span></div><svg class="dg" viewBox="0 0 620 170" style="height:205px" aria-hidden="true">
+ <defs><marker id="m14b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ahp" d="M0 0L10 5L0 10z"/></marker></defs>
+ <g font-size="15" font-weight="700">
+  <rect x="0" y="10" width="150" height="34" rx="9" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="75" y="33" text-anchor="middle">Issue · app 1</text>
+  <rect x="0" y="50" width="150" height="34" rx="9" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="75" y="73" text-anchor="middle">Issue · app 2</text>
+  <rect x="0" y="90" width="150" height="34" rx="9" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="75" y="113" text-anchor="middle">Issue · app 3</text>
+  <rect x="0" y="130" width="150" height="34" rx="9" style="fill:var(--wash);stroke:var(--line);"/><text class="ink" x="75" y="153" text-anchor="middle">Issue · app N</text>
+ </g>
+ <path class="fl p" d="M152 27C200 27 190 85 228 85" /><path class="fl p" d="M152 67C200 67 200 85 228 85"/><path class="fl p" d="M152 107C200 107 200 85 228 85"/><path class="fl p" d="M152 147C200 147 190 85 228 85"/>
+ <rect x="232" y="45" width="156" height="80" rx="14" style="fill:var(--n-purple)"/>
+ <svg x="293" y="54" width="34" height="34" viewBox="0 0 24 24"><use href="#i-copilot" class="ic" style="color:#fff"/></svg>
+ <text class="wt" x="310" y="112" text-anchor="middle" font-size="17">Coding agent</text>
+ <path class="fl p" d="M390 85C430 85 420 27 466 27" marker-end="url(#m14b)"/><path class="fl p" d="M390 85C430 85 430 67 466 67" marker-end="url(#m14b)"/><path class="fl p" d="M390 85C430 85 430 107 466 107" marker-end="url(#m14b)"/><path class="fl p" d="M390 85C430 85 420 147 466 147" marker-end="url(#m14b)"/>
+ <g font-size="15" font-weight="700">
+  <rect x="470" y="10" width="150" height="34" rx="9" style="fill:var(--green-tint);stroke:var(--green);"/><text x="545" y="33" text-anchor="middle" style="fill:var(--green-ink)">PR ready</text>
+  <rect x="470" y="50" width="150" height="34" rx="9" style="fill:var(--green-tint);stroke:var(--green);"/><text x="545" y="73" text-anchor="middle" style="fill:var(--green-ink)">PR ready</text>
+  <rect x="470" y="90" width="150" height="34" rx="9" style="fill:var(--green-tint);stroke:var(--green);"/><text x="545" y="113" text-anchor="middle" style="fill:var(--green-ink)">PR ready</text>
+  <rect x="470" y="130" width="150" height="34" rx="9" style="fill:var(--green-tint);stroke:var(--green);"/><text x="545" y="153" text-anchor="middle" style="fill:var(--green-ink)">PR ready</text>
+ </g>
+</svg>
+   <div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Best for</b><span style="color:var(--soft)">Low- and medium-complexity apps at volume</span></div><div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Human role</b><span style="color:var(--soft)">Reviews pull requests, no one at the keyboard</span></div><div class="row" style="gap:12px;font-size:20px;line-height:1.35"><b style="width:128px;flex:none">Needs</b><span style="color:var(--soft)">Repos on GitHub (or Modernize CLI cloud delegation)</span></div></div>
+ </div>
+ <div class="callout a-purple rv" style="--d:4"><b>A day in the factory (illustrative):</b> morning, 10 issues assigned to Copilot become 10 PRs by lunch. Afternoon, the team reviews them and drives 2 complex apps in agent mode. <b>12 apps moving in one day.</b></div>
+</div><aside class="notes"><h4>Two modes (1:00)</h4><ul><li>Sequential: a developer drives agent mode in VS Code or Visual Studio, step by step. Use it where judgment matters: custom auth, LDAP, batch jobs.</li><li>Parallel: assign GitHub issues to the Copilot coding agent and it works autonomously in the cloud; humans review the PRs. Best for straightforward apps at volume.</li><li>Azure DevOps note: the coding agent works on GitHub repos. For Azure Repos, use agent mode in the IDE or run the Modernize CLI in Azure Pipelines (next slide).</li><li>The day-in-the-factory numbers are illustrative of the Factory pattern, not a benchmark.</li></ul><div class="srcn">Sources: LevelUp deck slide 19.</div></aside></section><section class="slide " data-title="Modernization in CI/CD" data-time="1:00" aria-label="Slide 15: Modernization in CI/CD"><div class="eyebrow rv"><span class="ix">08</span> Refactoring and migration workflows</div><h2 class="rv" style="--d:1">Make modernization a pipeline, not a project</h2><p class="sub rv" style="--d:2">Run the Modernize CLI on a schedule in GitHub Actions or Azure Pipelines. Every change arrives as a pull request.</p>
+<div class="body col se" style="gap:20px">
+ <div class="row" style="gap:0">
+  <div class="chev rv a-blue" style="--d:2"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b>Trigger</b><span>Nightly or on demand</span></div>
+  <div class="chev rv a-blue" style="--d:3"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg><b>Install CLI</b><span>Latest Modernize CLI</span></div>
+  <div class="chev rv a-purple" style="--d:4"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg><b>modernize upgrade</b><span>Target, e.g. Java 21</span></div>
+  <div class="chev rv a-purple" style="--d:5"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg><b>Result branch</b><span>Commit + push</span></div>
+  <div class="chev rv a-teal" style="--d:6"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><b>Summary + logs</b><span>Build artifacts</span></div>
+  <div class="chev rv a-teal" style="--d:7"><svg class="ic" aria-hidden="true"><use href="#i-pr"/></svg><b>Pull request</b><span>From the result branch</span></div>
+  <div class="chev solid rv a-green" style="--d:8"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><b>Gates + review</b><span>Checks, scans, approver</span></div>
+ </div>
+ <div class="row" style="gap:22px;align-items:stretch">
+  <div class="card tp a-purple rv" style="--d:9;flex:1;padding:22px 24px"><div class="row" style="gap:12px;align-items:center;margin-bottom:10px"><span class="ibub a-purple"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16"><use href="#i-gh"/></svg></span><h3 style="margin:0">GitHub Actions</h3></div><ul class="list a-purple" style="gap:12px;font-size:20px"><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>workflow_dispatch plus a nightly cron</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>GH_TOKEN stored as a repository secret</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Permissions: contents: write</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Step summary links straight to the PR</span></li></ul></div>
+  <div class="card tp a-blue rv" style="--d:10;flex:1;padding:22px 24px"><div class="row" style="gap:12px;align-items:center;margin-bottom:10px"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg></span><h3 style="margin:0">Azure Pipelines</h3></div><ul class="list a-blue" style="gap:12px;font-size:20px"><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>schedules plus a manual target parameter</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>GH_TOKEN stored as a pipeline variable</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Build service: Create branch, Contribute, Read</span></li><li style="font-size:20px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Summary and logs published as artifacts</span></li></ul></div>
+ </div>
+ <div class="callout a-green rv" style="--d:11"><b>Same gates for AI and human PRs:</b> lint, unit, integration and end-to-end tests, plus CodeQL and secret scanning. If a check isn't required, it isn't a gate.</div>
+</div><aside class="notes"><h4>CI/CD (1:00)</h4><ul><li>Both sample pipelines do the same thing: install the CLI, run 'modernize upgrade --no-tty' with a target, commit to a timestamped result branch, and publish a summary and logs.</li><li>The workflow resets .github/workflows before committing so it never edits itself.</li><li>GitHub Actions: a PAT in the GH_TOKEN secret. Azure Pipelines: GH_TOKEN as a pipeline variable, and the build service identity needs Create branch, Contribute and Read on the repo.</li><li>Then create a PR from the result branch. Modernization becomes a habit, not a one-time project.</li><li>Tie back to the gates: the same required checks apply whether the change came from a person, an agent or a pipeline.</li></ul><div class="srcn">Sources: Learn: CI/CD integration with Modernize CLI (GitHub Actions and Azure Pipelines tabs).</div></aside></section><section class="slide " data-title="Tech debt and security hardening" data-time="1:15" aria-label="Slide 16: Tech debt and security hardening"><div class="eyebrow rv"><span class="ix">09</span> Tech debt and security hardening</div><h2 class="rv" style="--d:1">Burn down debt, add security at every stage</h2><p class="sub rv" style="--d:2">Upgrade before you migrate, then stop the debt from coming back.</p>
+<div class="body col" style="gap:16px">
+ <div class="row" style="gap:30px;align-items:stretch;flex:1;min-height:0">
+  <div class="col sb" style="flex:1;gap:10px"><div class="lbl rv" style="--d:2">Debt burn-down, bottom up</div>
+   <div class="row rv a-teal" style="--d:7;gap:14px;align-items:center;margin-left:0px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow)"><span class="num">5</span><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg><div><div style="font-size:21px;font-weight:700">Operability</div><div style="font-size:17px;color:var(--muted)">Health endpoints, telemetry, IaC</div></div></div>
+   <div class="row rv a-purple" style="--d:6;gap:14px;align-items:center;margin-left:34px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow)"><span class="num">4</span><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><div><div style="font-size:21px;font-weight:700">Secrets and identity</div><div style="font-size:17px;color:var(--muted)">Key Vault, managed identity, Entra ID</div></div></div>
+   <div class="row rv a-red" style="--d:5;gap:14px;align-items:center;margin-left:68px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow)"><span class="num">3</span><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><div><div style="font-size:21px;font-weight:700">Dependencies</div><div style="font-size:17px;color:var(--muted)">Direct and transitive CVEs, fixed</div></div></div>
+   <div class="row rv a-blue" style="--d:4;gap:14px;align-items:center;margin-left:102px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow)"><span class="num">2</span><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg><div><div style="font-size:21px;font-weight:700">Runtime end-of-life to LTS</div><div style="font-size:17px;color:var(--muted)">e.g. .NET 6 to .NET 10, Java 8 to 21</div></div></div>
+   <div class="row rv a-green" style="--d:3;gap:14px;align-items:center;margin-left:136px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 18px;box-shadow:var(--shadow)"><span class="num">1</span><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg><div><div style="font-size:21px;font-weight:700">Tests first</div><div style="font-size:17px;color:var(--muted)">Behavior tests as the safety net</div></div></div>
+  </div>
+  <div class="col sb" style="flex:1;gap:9px"><div class="lbl rv" style="--d:8">Security, layered</div>
+   <div class="rv a-red" style="--d:9;width:100%;align-self:center;background:var(--tint);border:1px solid var(--acc);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;color:var(--ink2)"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><div><div style="font-size:20px;font-weight:700">Assess</div><div style="font-size:17px;color:var(--soft)">CVE + CWE scan (Java) · NuGet audit (.NET)</div></div></div>
+   <div class="rv a-purple" style="--d:10;width:93%;align-self:center;background:var(--tint);border:1px solid var(--acc);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;color:var(--ink2)"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><div><div style="font-size:20px;font-weight:700">Policy</div><div style="font-size:17px;color:var(--soft)">Rulebook: managed identity, no secrets in code</div></div></div>
+   <div class="rv a-blue" style="--d:11;width:86%;align-self:center;background:var(--tint);border:1px solid var(--acc);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;color:var(--ink2)"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><div><div style="font-size:20px;font-weight:700">Execute</div><div style="font-size:17px;color:var(--soft)">Build validation + CVE re-scan</div></div></div>
+   <div class="rv a-teal" style="--d:12;width:79%;align-self:center;background:var(--tint);border:1px solid var(--acc);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;color:var(--ink2)"><svg class="ic" aria-hidden="true"><use href="#i-pr"/></svg><div><div style="font-size:20px;font-weight:700">Pull request</div><div style="font-size:17px;color:var(--soft)">CodeQL · secret scanning · Dependabot · Copilot code review</div></div></div>
+   <div class="rv a-green" style="--d:13;width:72%;align-self:center;background:var(--tint);border:1px solid var(--acc);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;color:var(--ink2)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div><div style="font-size:20px;font-weight:700">Merge gate</div><div style="font-size:17px;color:var(--soft)">Required checks + human approval</div></div></div>
+  </div>
+ </div>
+ <div class="callout a-blue rv" style="--d:14;font-size:19px"><b>Keep it from returning:</b> scheduled upgrades in CI, Dependabot updates and rulebook policies on every new plan. GitHub Advanced Security works on both GitHub and Azure DevOps.</div>
+</div><aside class="notes"><h4>Debt + security (1:15)</h4><ul><li>Read the staircase from the bottom: tests first (you can't refactor safely without them), then end-of-life runtimes, then vulnerable dependencies, then secrets and identity, then operability.</li><li>The assessment's upgrade path deliberately separates upgrade work from migration work. Upgrade first, migrate second.</li><li>Security at every stage: the assessment finds CVEs and CWEs (Security domain is Java-only today, so add 'dotnet list package --vulnerable --include-transitive' for .NET). The rulebook enforces policy. plan execute re-scans CVEs. The PR gets CodeQL, secret scanning, Dependabot and Copilot code review. Merge needs required checks and a human.</li><li>Copilot code review on Azure Repos is available too (Lite and Balanced effort, comments only), per the November 2026 GA.</li></ul><div class="srcn">Sources: Learn: batch assessment (security domain coverage), rulebooks (execute scans CVEs); demo runbook (NuGet audit).</div></aside></section><section class="slide " data-title="Lessons learned" data-time="1:00" aria-label="Slide 17: Lessons learned"><div class="eyebrow rv"><span class="ix">10</span> Lessons learned</div><h2 class="rv" style="--d:1">What our own modernization run taught us</h2><p class="sub rv" style="--d:2">5 apps · 19 projects · .NET and Java · from assessment to validation</p>
+<div class="body"><div class="grid" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;height:100%">
+ <div class="card tp a-red rv" style="--d:2;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-red"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span><h3 style="margin:0;font-size:25px">Exit 0 isn't done</h3></div><p style="font-size:20px">A clean exit only means the run finished. Check each repo's outcome and report.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Read per-repo status in the log</div></div>
+ <div class="card tp a-amber rv" style="--d:3;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></span><h3 style="margin:0;font-size:25px">Pin the toolchain</h3></div><p style="font-size:20px">An SDK pin in global.json blocked one report until we supplied a compatible SDK.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Provide pinned SDKs on every runner</div></div>
+ <div class="card tp a-blue rv" style="--d:4;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><h3 style="margin:0;font-size:25px">Know the coverage</h3></div><p style="font-size:20px">The security scan is Java-only today. We added a NuGet audit for the .NET apps.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Add a NuGet audit for .NET apps</div></div>
+ <div class="card tp a-purple rv" style="--d:5;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><h3 style="margin:0;font-size:25px">Two lenses beat one</h3></div><p style="font-size:20px">Adding @upgrade to the portfolio scan surfaced 33 issues: 1 breaking API, 13 behavior changes, 11 packages.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Portfolio scan, then @upgrade per app</div></div>
+ <div class="card tp a-teal rv" style="--d:6;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><h3 style="margin:0;font-size:25px">Prove the rulebook loaded</h3></div><p style="font-size:20px">Look for 'Rulebook loaded (3 files)'. Our plan then cited NET-01 to NET-05; without it, none.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Check rulebook-metadata.json</div></div>
+ <div class="card tp a-green rv" style="--d:7;display:flex;flex-direction:column;gap:12px"><div class="row" style="gap:12px;align-items:center"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg></span><h3 style="margin:0;font-size:25px">Tests are evidence</h3></div><p style="font-size:20px">We replaced Assert.IsTrue(true) placeholders with 6 behavior tests. In-memory tests don't prove SQL behavior.</p><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Test against the real database provider</div></div>
+</div></div><aside class="notes"><h4>Lessons (1:00)</h4><ul><li>These come from preparing today's demo, so they're real.</li><li>1) The batch run exited 0 but one repo had initially failed. Always check per-repo outcomes.</li><li>2) Contoso's global.json pinned SDK 6.0.300; report generation failed until a compatible SDK was available. Pin and provide SDKs on your runners.</li><li>3) Per the docs the Security domain is Java-only, so we ran a separate NuGet audit for .NET, including packages.config.</li><li>4) The portfolio report lacked detailed .NET 10 compatibility; the .NET Upgrade agent added 33 issues, 1 source-incompatible API, 13 behavioral API changes and 11 package upgrades.</li><li>5) The rulebook only loaded once the files were under rulebook/ in the central repo. Also: the compliance report table showed 24 covered and 7 not covered rows while its footer said 21 of 29, so read the rows, not the summary.</li><li>6) Placeholder tests were replaced with behavior tests using EF Core InMemory. Useful, but not evidence for SQL Server, browser or performance behavior.</li></ul><div class="srcn">Sources: Demo runbook (GHCP-App-Modernization, 12/14/2026) and its saved logs.</div></aside></section><section class="slide " data-title="Best practices" data-time="1:00" aria-label="Slide 18: Best practices"><div class="eyebrow rv"><span class="ix">11</span> Best practices</div><h2 class="rv" style="--d:1">Best practices for modernization initiatives</h2><p class="sub rv" style="--d:2">Five habits, and six things to have ready before the first sprint.</p>
+<div class="body row" style="gap:34px;align-items:stretch">
+ <div class="col" style="flex:1.2;gap:20px;justify-content:space-between">
+  <div class="row rv a-purple" style="--d:2;gap:16px;align-items:flex-start"><span class="num" style="width:44px;height:44px;font-size:21px">1</span><div><div style="font-size:24px;font-weight:700;line-height:1.2">Start small, then go parallel</div><div style="font-size:19px;color:var(--muted);margin-top:4px">2–3 pilot apps from simple to complex. Calibrate, then fan out.</div></div></div>
+  <div class="row rv a-purple" style="--d:3;gap:16px;align-items:flex-start"><span class="num" style="width:44px;height:44px;font-size:21px">2</span><div><div style="font-size:24px;font-weight:700;line-height:1.2">Write standards once, reuse expertise</div><div style="font-size:19px;color:var(--muted);margin-top:4px">Rulebook and instructions hold the standards; skills hold the how-to.</div></div></div>
+  <div class="row rv a-purple" style="--d:4;gap:16px;align-items:flex-start"><span class="num" style="width:44px;height:44px;font-size:21px">3</span><div><div style="font-size:24px;font-weight:700;line-height:1.2">Plan before you change</div><div style="font-size:19px;color:var(--muted);margin-top:4px">Review plan.md and the compliance report. Stop at the approved phase.</div></div></div>
+  <div class="row rv a-purple" style="--d:5;gap:16px;align-items:flex-start"><span class="num" style="width:44px;height:44px;font-size:21px">4</span><div><div style="font-size:24px;font-weight:700;line-height:1.2">Same gates for AI and human PRs</div><div style="font-size:19px;color:var(--muted);margin-top:4px">Small PRs, required checks, security scans and a human approver.</div></div></div>
+  <div class="row rv a-purple" style="--d:6;gap:16px;align-items:flex-start"><span class="num" style="width:44px;height:44px;font-size:21px">5</span><div><div style="font-size:24px;font-weight:700;line-height:1.2">Agentic doesn't mean autonomous</div><div style="font-size:19px;color:var(--muted);margin-top:4px">Engineers in the loop plus AI at volume is the pattern that wins.</div></div></div>
+ </div>
+ <div class="col sb" style="flex:1;gap:10px"><div class="lbl rv" style="--d:7">Set up to win</div>
+  <div class="row rv a-green" style="--d:8;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><div><div style="font-size:20px;font-weight:700">App inventory + tech stack</div><div style="font-size:17px;color:var(--muted)">Know what you're modernizing</div></div></div>
+  <div class="row rv a-green" style="--d:9;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><div><div style="font-size:20px;font-weight:700">2–3 first-delivery apps</div><div style="font-size:17px;color:var(--muted)">A range from simple to complex</div></div></div>
+  <div class="row rv a-green" style="--d:10;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span><div><div style="font-size:20px;font-weight:700">Copilot Business or Enterprise</div><div style="font-size:17px;color:var(--muted)">Licenses and policies in place</div></div></div>
+  <div class="row rv a-green" style="--d:11;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></span><div><div style="font-size:20px;font-weight:700">Target architecture</div><div style="font-size:17px;color:var(--muted)">Container Apps, AKS or App Service?</div></div></div>
+  <div class="row rv a-green" style="--d:12;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><div style="font-size:20px;font-weight:700">Coding standards documented</div><div style="font-size:17px;color:var(--muted)">They become instructions and rulebooks</div></div></div>
+  <div class="row rv a-green" style="--d:13;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><div><div style="font-size:20px;font-weight:700">Expectations set</div><div style="font-size:17px;color:var(--muted)">AI-assisted still needs engineering effort</div></div></div>
+ </div>
+</div><aside class="notes"><h4>Best practices (1:00)</h4><ul><li>Five habits on the left; if they remember one, make it #5: agentic doesn't mean autonomous.</li><li>Right: the readiness checklist. Documented coding standards are the biggest accelerator because they become the instructions and rulebook.</li><li>Measure the pilot: apps per sprint, PR acceptance rate, CVEs closed and runtimes taken off end-of-life.</li></ul><div class="srcn">Sources: LevelUp deck slides 28–29; Learn: rulebooks and customization; demo runbook.</div></aside></section><section class="slide " data-title="Live demo" data-time="0:30" aria-label="Slide 19: Live demo"><div class="eyebrow rv"><span class="ix">▶</span> Live demo</div><h2 class="rv" style="--d:1">What you'll see next</h2><p class="sub rv" style="--d:2">One portfolio, end to end: assess, apply policy, go deep on one app, prove it.</p>
+<div class="body col" style="gap:30px;justify-content:center">
+ <div class="row" style="gap:0;align-items:stretch">
+  <div class="card tp a-blue rv" style="--d:2;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="num">1</span><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span></div><h3 style="margin:0;font-size:25px">Batch assessment</h3><ul class="list a-blue" style="gap:12px"><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>5 apps, 19 projects, one run</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Aggregated report and drill-downs</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Cloud readiness and security findings</span></li></ul><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Look for: per-app issue and CVE counts</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card tp a-teal rv" style="--d:3;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="num">2</span><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span></div><h3 style="margin:0;font-size:25px">Rulebook in action</h3><ul class="list a-teal" style="gap:12px"><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Same plan-only prompt, with and without</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Plan cites NET-01 to NET-05</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Compliance report, read row by row</span></li></ul><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Look for: 'Rulebook loaded (3 files)'</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card tp a-purple rv" style="--d:4;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="num">3</span><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span></div><h3 style="margin:0;font-size:25px">Deep .NET assessment</h3><ul class="list a-purple" style="gap:12px"><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Contoso University: .NET 6 to .NET 10</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>@upgrade in VS Code</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>API, package and security detail</span></li></ul><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Look for: 33 issues, 1 breaking API</div></div>
+  <div class="arr " aria-hidden="true"><svg width="40" height="24" viewBox="0 0 40 24"><path class="fl" d="M2 12H29"/><path class="ah" d="M27 5l10 7-10 7z"/></svg></div>
+  <div class="card tp a-green rv" style="--d:5;flex:1;display:flex;flex-direction:column;gap:16px"><div class="row" style="gap:12px;align-items:center"><span class="num">4</span><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span></div><h3 style="margin:0;font-size:25px">Evidence</h3><ul class="list a-green" style="gap:12px"><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Build, 6 behavior tests, dependency audit</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Custom review agent and skills</span></li><li style="font-size:21px"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>PR checks before anything merges</span></li></ul><div class="look"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Look for: green checks before merge</div></div>
+ </div>
+ <div class="row rv" style="--d:6;gap:10px;align-items:center;flex-wrap:wrap"><span class="lbl" style="margin-right:6px">Sample apps</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Contoso University (.NET)</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>PhotoAlbum (Java and .NET)</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>eShopOnWeb (.NET)</span><span class="chip "><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>LandingPagesLegacy (.NET Framework)</span></div>
+</div><aside class="notes"><h4>Demo handoff (0:30)</h4><ul><li>Set up the demo so people know what to watch for at each stop.</li><li>Stop 1: the portfolio report (Business App Assessments, then each app). Stop 2: the rulebook comparison on the synthetic .NET 8 app. Stop 3: the @upgrade assessment for Contoso (stop after assessment, no plan, no deploy). Stop 4: build, test and audit logs plus the PR validation workflow.</li><li>Keep the demo assessment-and-plan only: nothing is deployed and no production systems are touched.</li></ul><div class="srcn">Sources: Demo runbook, 'Suggested presenter and live-demo flow'.</div></aside></section><section class="slide " data-title="Leave-behind" data-time="0:15" aria-label="Slide 20: Leave-behind"><div class="eyebrow rv"><span class="ix">✓</span> Leave-behind</div><h2 class="rv" style="--d:1">What to take back to your team</h2>
+<div class="body col" style="gap:18px">
+ <div class="row" style="gap:34px;align-items:stretch;flex:1;min-height:0">
+  <div class="col sb" style="flex:1;gap:13px"><div class="row rv a-blue" style="--d:2;gap:12px;align-items:center"><span class="ibub a-blue"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span><div><div style="font-size:22px;font-weight:700">Scenarios</div><div style="font-size:17px;color:var(--muted)">Supported .NET and Java paths, custom instructions for the rest</div></div></div><div class="row rv a-purple" style="--d:3;gap:12px;align-items:center"><span class="ibub a-purple"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><div><div style="font-size:22px;font-weight:700">Assessment</div><div style="font-size:17px;color:var(--muted)">One batch run, two tracks, one aggregated report</div></div></div><div class="row rv a-teal" style="--d:4;gap:12px;align-items:center"><span class="ibub a-teal"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><div><div style="font-size:22px;font-weight:700">Execution plan</div><div style="font-size:17px;color:var(--muted)">Waves, then plan create, review, execute</div></div></div><div class="row rv a-green" style="--d:5;gap:12px;align-items:center"><span class="ibub a-green"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg></span><div><div style="font-size:22px;font-weight:700">Workflows</div><div style="font-size:17px;color:var(--muted)">Sequential, parallel and in your pipelines</div></div></div><div class="row rv a-red" style="--d:6;gap:12px;align-items:center"><span class="ibub a-red"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><div><div style="font-size:22px;font-weight:700">Debt and security</div><div style="font-size:17px;color:var(--muted)">Upgrade first, security at every stage</div></div></div><div class="row rv a-amber" style="--d:7;gap:12px;align-items:center"><span class="ibub a-amber"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span><div><div style="font-size:22px;font-weight:700">Best practices</div><div style="font-size:17px;color:var(--muted)">Start small, standards once, humans in the loop</div></div></div></div>
+  <div class="col sb" style="flex:1;gap:9px"><div class="lbl rv" style="--d:7">Go deeper</div><a class="row rv" style="--d:8;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/azure/developer/github-copilot-app-modernization/modernization-agent/batch-assess" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Batch assessment</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:9;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/azure/developer/github-copilot-app-modernization/modernization-agent/rulebooks?tabs=powershell" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Rulebooks</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:10;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/azure/developer/github-copilot-app-modernization/modernization-agent/customization" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Customization with skills</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:11;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/azure/developer/github-copilot-app-modernization/modernization-agent/cicd-integration?tabs=github-actions" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">CI/CD integration</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:12;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/azure/developer/github-copilot-app-modernization/languages" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Supported languages and frameworks</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:13;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://learn.microsoft.com/en-us/dotnet/core/porting/github-copilot-upgrade/overview" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">.NET upgrades with GitHub Copilot</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:14;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://docs.github.com/en/copilot/concepts/agents/code-review" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Copilot code review</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a><a class="row rv" style="--d:15;gap:10px;align-items:center;font-size:19px;text-decoration:none;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)" href="https://aka.ms/cloudacceleratefactory" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span style="flex:1;color:var(--ink);font-weight:600">Cloud Accelerate Factory</span><span style="color:var(--blue-ink);font-size:15px">Open ↗</span></a></div>
+ </div>
+ <div class="callout a-purple rv" style="--d:16"><b>Next step:</b> pick 2–3 pilot apps, run a batch assessment, and write your first rulebook from the standards you already have.</div>
+</div><aside class="notes"><h4>Close (0:15)</h4><ul><li>Leave this up during Q&amp;A. All links are live in the HTML file.</li><li>Offer a follow-up: a pilot assessment session on 2–3 of their apps.</li></ul></aside></section>
+</main>
+<div class="npanel" id="npanel" aria-label="Presenter notes">
+  <div class="meta">
+    <div><div class="lab">Elapsed</div><div class="big" id="n-el">0:00</div></div>
+    <div><div class="lab">Target by end of slide</div><div id="n-tgt" style="font-size:22px;font-weight:700">0:00</div></div>
+    <div><div class="lab">Slide · budget</div><div id="n-slide">1</div></div>
+    <div><div class="lab">Talk total</div><div id="n-total">0:00</div></div>
+    <div style="font-size:12px;color:#9198a1">R resets the timer</div>
+  </div>
+  <div class="txt" id="n-txt"></div>
+</div>
+<nav class="toc" id="toc" aria-label="Slide list"><h4>Slides · O to close</h4><div id="toclist"></div></nav>
+<div class="hud" id="hud">
+  <button type="button" id="b-toc" title="Slide list (O)">☰</button>
+  <button type="button" id="b-prev" title="Previous (←)">‹</button>
+  <span class="cnt" id="cnt" aria-live="polite">1 / 1</span>
+  <button type="button" id="b-next" title="Next (→)">›</button>
+  <button type="button" id="b-notes" title="Notes and timer (N)">Notes</button>
+  <button type="button" id="b-theme" title="Light or dark (T)">Theme</button>
+  <button type="button" id="b-fs" title="Full screen (F)">⛶</button>
+</div>
+<script>
+(function(){
+  var root=document.documentElement; root.classList.remove('no-js');
+  var qs=location.search||'';
+  var saved=null; try{saved=localStorage.getItem('ghcp-appmod-theme');}catch(e){}
+  var qt=(qs.match(/theme=(light|dark)/)||[])[1];
+  root.setAttribute('data-theme', qt||saved||'light');
+  if(qs.indexOf('shot')>-1){root.classList.add('shot');}
+  var stage=document.getElementById('stage');
+  var slides=[].slice.call(stage.querySelectorAll('.slide'));
+  var total=slides.length, cur=0;
+  var np=document.getElementById('npanel'), toc=document.getElementById('toc'), hud=document.getElementById('hud');
+  var prog=document.getElementById('progress'), cnt=document.getElementById('cnt');
+  function secs(t){var p=(t||'0:00').split(':');return (+p[0])*60+(+p[1]);}
+  function mmss(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+  var cum=[],acc=0; slides.forEach(function(s){acc+=secs(s.getAttribute('data-time'));cum.push(acc);});
+  slides.forEach(function(s,k){
+    if(s.hasAttribute('data-nofoot'))return;
+    var f=document.createElement('div');f.className='foot';
+    f.innerHTML='<span><b>App modernization with GitHub Copilot</b></span><span>'+(k+1)+' / '+total+'</span>';
+    s.appendChild(f);
+  });
+  // table of contents
+  var tl=document.getElementById('toclist');
+  slides.forEach(function(s,k){
+    var b=document.createElement('button');b.type='button';
+    b.innerHTML='<span class="n">'+(k+1)+'</span><span class="t"></span><span class="tm">'+s.getAttribute('data-time')+'</span>';
+    b.querySelector('.t').textContent=s.getAttribute('data-title');
+    b.addEventListener('click',function(){go(k);toc.classList.remove('open');});
+    tl.appendChild(b);
+  });
+  var tocBtns=[].slice.call(tl.querySelectorAll('button'));
+  // timer
+  var t0=null, tick=null;
+  function startTimer(){ if(t0===null){t0=Date.now(); tick=setInterval(renderMeta,1000);} }
+  function renderMeta(){
+    var el=(t0===null)?0:(Date.now()-t0)/1000;
+    document.getElementById('n-el').textContent=mmss(el);
+    var tgt=cum[cur];
+    var te=document.getElementById('n-tgt'); te.textContent=mmss(tgt);
+    document.getElementById('n-el').className='big'+(el>tgt+15?' warn':'');
+    document.getElementById('n-slide').textContent=(cur+1)+' / '+total+' · '+slides[cur].getAttribute('data-time');
+    document.getElementById('n-total').textContent=mmss(cum[total-1]);
+  }
+  function fit(){
+    var avH=window.innerHeight-(np.classList.contains('open')?np.offsetHeight:0);
+    var sc=Math.min(window.innerWidth/1600, avH/900);
+    stage.style.transform='scale('+sc+')';
+    stage.style.top=(avH/2)+'px';
+  }
+  function go(n){
+    n=Math.max(0,Math.min(total-1,n));
+    slides[cur].classList.remove('active'); cur=n; slides[cur].classList.add('active');
+    prog.style.width=((cur+1)/total*100)+'%';
+    cnt.textContent=(cur+1)+' / '+total;
+    tocBtns.forEach(function(b,k){b.classList.toggle('cur',k===cur);});
+    var nt=slides[cur].querySelector('.notes');
+    document.getElementById('n-txt').innerHTML='<div style="font-weight:700;font-size:20px;margin-bottom:6px"></div>'+(nt?nt.innerHTML:'');
+    document.getElementById('n-txt').firstChild.textContent=(cur+1)+'. '+slides[cur].getAttribute('data-title');
+    renderMeta();
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  function next(){startTimer();go(cur+1);} function prev(){go(cur-1);}
+  function toggleNotes(){np.classList.toggle('open');startTimer();fit();renderMeta();}
+  function toggleTheme(){var d=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',d);try{localStorage.setItem('ghcp-appmod-theme',d);}catch(e){}}
+  function fs(){if(!document.fullscreenElement){(document.documentElement.requestFullscreen||function(){}).call(document.documentElement);}else{document.exitFullscreen();}}
+  document.addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();prev();}
+    else if(k==='Home'){go(0);} else if(k==='End'){go(total-1);}
+    else if(k==='n'||k==='N'){toggleNotes();}
+    else if(k==='o'||k==='O'){toc.classList.toggle('open');}
+    else if(k==='t'||k==='T'){toggleTheme();}
+    else if(k==='f'||k==='F'){fs();}
+    else if(k==='r'||k==='R'){t0=null;clearInterval(tick);startTimer();renderMeta();}
+    else if(k==='Escape'){toc.classList.remove('open');np.classList.remove('open');fit();}
+  });
+  document.getElementById('b-prev').addEventListener('click',prev);
+  document.getElementById('b-next').addEventListener('click',next);
+  document.getElementById('b-notes').addEventListener('click',toggleNotes);
+  document.getElementById('b-toc').addEventListener('click',function(){toc.classList.toggle('open');});
+  document.getElementById('b-theme').addEventListener('click',toggleTheme);
+  document.getElementById('b-fs').addEventListener('click',fs);
+  var tx=null;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){dx<0?next():prev();}tx=null;});
+  var hideT=null;
+  document.addEventListener('mousemove',function(){hud.classList.add('show');clearTimeout(hideT);hideT=setTimeout(function(){hud.classList.remove('show');},2200);});
+  window.addEventListener('resize',fit);
+  var h=parseInt((location.hash||'').replace('#',''),10);
+  fit(); go(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
